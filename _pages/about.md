@@ -32,6 +32,8 @@ My interest includes **explainable artificial intelligence**, **vision language 
 
 I am fascinated by the intelligence of large models and I believe they would change and `reshape` the world.
 
+Outside of research, I build [powerNotch](/powernotch/), a macOS notch app built on [boringNotch](https://github.com/TheBoredTeam/boring.notch) by TheBoredTeam for synced lyrics, AI quotas, music, calendar, and files.
+
 <!--
 Put your address / P.O. box / other info right below your picture. You can also disable any of these elements by editing `profile` property of the YAML header of your `_pages/about.md`. Edit `_bibliography/papers.bib` and Jekyll will render your [publications page](/al-folio/publications/) automatically. -->
 

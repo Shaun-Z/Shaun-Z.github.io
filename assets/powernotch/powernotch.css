@@ -1,0 +1,2983 @@
+/* powerNotch showcase page (/powernotch/).
+   Standalone stylesheet: the page does not load the site's Tailwind/main CSS.
+   Lives outside assets/css/ so PurgeCSS does not process it; runtime classes are safe here. */
+
+/* ---------- Tokens ---------- */
+
+:root {
+  --pn-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+  --pn-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --pn-wall:
+    radial-gradient(60% 55% at 12% 100%, rgba(253, 217, 119, 0.3), transparent 70%),
+    radial-gradient(55% 45% at 92% 8%, rgba(61, 213, 251, 0.22), transparent 70%), linear-gradient(160deg, #8ea6b8 0%, #b9c6cf 48%, #e3d5cc 100%);
+  --pn-ink: #0b0d1a;
+  --pn-ink-2: rgba(11, 13, 26, 0.72);
+  --pn-ink-65: rgba(11, 13, 26, 0.65);
+  --pn-ink-68: rgba(11, 13, 26, 0.68);
+  --pn-bar: rgba(255, 255, 255, 0.3);
+
+  --pn-glass: rgba(255, 255, 255, 0.42);
+  --pn-glass-solid: rgba(236, 241, 246, 0.92);
+  --pn-glass-border: rgba(255, 255, 255, 0.6);
+  --pn-glass-shadow: 0 18px 50px rgba(20, 30, 50, 0.28);
+  --pn-tile: rgba(11, 13, 26, 0.07);
+  --pn-tile-border: rgba(11, 13, 26, 0.08);
+
+  --pn-btn-bg: #0b0d1a;
+  --pn-btn-fg: #fff;
+
+  --pn-page: #fff;
+  --pn-text: #111418;
+  --pn-text-2: #5b616b;
+  --pn-line: rgba(0, 0, 0, 0.1);
+  --pn-link: #0066d6;
+  --pn-card-bg: #f5f6f8;
+  --pn-note-bar: #b7791f;
+
+  /* Notch geometry */
+  --pn-notch-w: 230px;
+  --pn-notch-w-open: 200px;
+  --pn-notch-h: 34px;
+  --pn-card-w: 640px;
+  --pn-home-h: 226px;
+  --pn-ai-h: 226px;
+
+  /* Motion, from power.notch source (see ANIMATION_FROM_SOURCE.md) */
+  --pn-curve: cubic-bezier(0.22, 1, 0.36, 1); /* expand + collapse, no overshoot */
+  --pn-open-ms: 380ms;
+  --pn-close-ms: 360ms;
+  --pn-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --pn-ease-out-ca: cubic-bezier(0, 0, 0.58, 1);
+  --pn-tab-ms: 420ms;
+  --pn-tab-spring: cubic-bezier(0.22, 1, 0.36, 1); /* fallback without linear() */
+  --pn-press-ms: 290ms;
+  --pn-press-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --pn-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* .smooth (critically damped spring), 740ms */
+  --pn-smooth: cubic-bezier(0.25, 0.8, 0.35, 1);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --pn-wall:
+    radial-gradient(60% 55% at 12% 100%, rgba(253, 217, 119, 0.16), transparent 70%),
+    radial-gradient(55% 45% at 92% 8%, rgba(61, 213, 251, 0.18), transparent 70%), linear-gradient(160deg, #243257 0%, #34376b 48%, #6a4a72 100%);
+  --pn-ink: #fff;
+  --pn-ink-2: rgba(255, 255, 255, 0.74);
+  --pn-ink-65: rgba(255, 255, 255, 0.65);
+  --pn-ink-68: rgba(255, 255, 255, 0.68);
+  --pn-bar: rgba(0, 0, 0, 0.28);
+
+  --pn-glass: rgba(22, 24, 34, 0.55);
+  --pn-glass-solid: rgba(24, 26, 34, 0.94);
+  --pn-glass-border: rgba(255, 255, 255, 0.16);
+  --pn-glass-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  --pn-tile: rgba(255, 255, 255, 0.08);
+  --pn-tile-border: rgba(255, 255, 255, 0.1);
+
+  --pn-btn-bg: #fff;
+  --pn-btn-fg: #0b0d1a;
+
+  --pn-page: #1c1c1d;
+  --pn-text: #e8e8e8;
+  --pn-text-2: #a3a7ae;
+  --pn-line: #424246;
+  --pn-link: #6cb4ff;
+  --pn-card-bg: #26272b;
+  --pn-note-bar: #f5b82e;
+
+  color-scheme: dark;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* spring(response: 0.30, dampingFraction: 0.82), 420ms */
+    --pn-tab-spring: linear(
+      0,
+      0.0759,
+      0.2382,
+      0.4204,
+      0.5876,
+      0.7248,
+      0.8288,
+      0.9026,
+      0.9517,
+      0.9821,
+      0.9993,
+      1.0078,
+      1.0108,
+      1.0108,
+      1.0094,
+      1.0074,
+      1.0054,
+      1.0037,
+      1.0024,
+      1.0014,
+      1
+    );
+    --pn-smooth: linear(
+      0,
+      0.0798,
+      0.2385,
+      0.4064,
+      0.5547,
+      0.6748,
+      0.7672,
+      0.8358,
+      0.8856,
+      0.921,
+      0.946,
+      0.9633,
+      0.9752,
+      0.9833,
+      0.9888,
+      0.9925,
+      0.995,
+      0.9967,
+      0.9978,
+      0.9986,
+      1
+    );
+    /* spring(response: 0.22, dampingFraction: 0.75), 290ms */
+    --pn-press-spring: linear(
+      0,
+      0.0695,
+      0.224,
+      0.4048,
+      0.5768,
+      0.7226,
+      0.8358,
+      0.9174,
+      0.9716,
+      1.0043,
+      1.0213,
+      1.0278,
+      1.0278,
+      1.0243,
+      1.0193,
+      1.0142,
+      1.0097,
+      1.006,
+      1.0033,
+      1.0014,
+      1
+    );
+  }
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --pn-notch-w: 200px;
+    --pn-card-w: min(calc(100vw - 16px), 640px);
+    --pn-home-h: 306px;
+    --pn-ai-h: 306px;
+  }
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body.pn-body {
+  margin: 0;
+  font-family: var(--pn-font);
+  background: var(--pn-page);
+  color: var(--pn-text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+:where(.pn-body) :where(p, h1, h2, h3, figure, ul, ol) {
+  margin: 0;
+}
+
+:where(.pn-body) :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+:where(.pn-body) a {
+  color: var(--pn-link);
+}
+
+:where(.pn-body) button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:where(.pn-body) svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pn-body svg .pn-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.pn-body :focus-visible {
+  outline: 2px solid var(--pn-link);
+  outline-offset: 2px;
+}
+
+.pn-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Controls that only work with JS stay hidden until powernotch.js marks <html>. */
+html:not(.pn-js) .pn-needs-js {
+  display: none !important;
+}
+
+/* ---------- Stage (first screen) ---------- */
+
+.pn-stage {
+  position: relative;
+  min-height: max(100svh, 720px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 264px 24px 104px;
+  background: var(--pn-wall);
+  color: var(--pn-ink);
+}
+
+:where(.pn-stage) a {
+  color: inherit;
+}
+
+.pn-stage :focus-visible {
+  outline-color: var(--pn-ink);
+}
+
+/* Glass material */
+.pn-surface-fill,
+.pn-dock,
+.pn-cmd-hero {
+  background: var(--pn-glass);
+  border: 1px solid var(--pn-glass-border);
+  box-shadow: var(--pn-glass-shadow);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pn-surface-fill,
+  .pn-dock,
+  .pn-cmd-hero {
+    background: var(--pn-glass-solid);
+  }
+}
+
+/* ---------- Menu bar ---------- */
+
+.pn-menubar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  height: 34px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--pn-bar);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+.pn-mb-left,
+.pn-mb-right,
+.pn-mb-anchors {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.pn-menubar a {
+  text-decoration: none;
+}
+
+.pn-menubar a:hover {
+  text-decoration: underline;
+}
+
+.pn-mb-app {
+  font-weight: 700;
+}
+
+.pn-mb-back-short {
+  display: none;
+}
+
+.pn-clock {
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+/* Enlarge the hit area to >= 44x44 while keeping the 34px visual bar. */
+.pn-hit {
+  position: relative;
+}
+
+.pn-hit::before {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+  min-width: 44px;
+}
+
+/* Back link: full bar height, hit area extends 10px below the bar (>= 44px tall). */
+.pn-mb-back {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+}
+
+.pn-mb-back.pn-hit::before {
+  inset: 0 -8px -10px -14px;
+}
+
+/* While the card is open it covers the middle of the bar: fade out the app name and anchors. */
+.pn-mb-app,
+.pn-mb-anchors {
+  transition: opacity 200ms ease-out;
+}
+
+.pn-stage.is-open :is(.pn-mb-app, .pn-mb-anchors) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms linear,
+    visibility 0s 120ms;
+}
+
+.pn-theme {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+
+.pn-theme svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pn-theme .pn-i-sun,
+[data-theme="dark"] .pn-theme .pn-i-moon {
+  display: none;
+}
+
+[data-theme="dark"] .pn-theme .pn-i-sun {
+  display: block;
+}
+
+@media (max-width: 1279.98px) {
+  .pn-mb-anchors {
+    display: none;
+  }
+}
+
+/* ---------- Notch island ---------- */
+
+.pn-island {
+  /* Shared-element geometry (offsets from the stage's horizontal centre / top edge) */
+  --pn-cover: 154px;
+  --pn-cover-n: 154;
+  --pn-cover-x: 14px;
+  --pn-cover-y: 58px;
+  --pn-lyric-home-x: 178px; /* 14 + cover 154 + gap 10 */
+  --pn-lyric-home-y: 104px; /* 58 + 6 + title 20 + artist 18 + 2 */
+  --pn-lyric-home-w: 218px;
+  --pn-lyric-edge-w: calc(var(--pn-card-w) - 112px);
+  --pn-cover-r: 14px;
+  /* Collapsed slots: Notch = under the notch; Island = inside the capsule (ROUND3_SPEC.md 3.4) */
+  --pn-lyric-closed-y: calc(var(--pn-notch-h) + 2.3px);
+  --pn-lyric-closed-w: calc(var(--pn-notch-w) - 24px);
+  --pn-hint-y: calc(var(--pn-notch-h) + 20px + 8px);
+  --pn-art-closed: 22px;
+  --pn-art-closed-r: 8px;
+  --pn-art-closed-y: 6px;
+
+  /* no z-index: not a stacking context, so the menu bar can sit between card and notch on phones */
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.pn-island > * {
+  pointer-events: auto;
+}
+
+.pn-island[data-mode="island"] {
+  --pn-lyric-closed-y: 8.8px; /* (33 - 15.4) / 2 */
+  --pn-lyric-closed-w: 171px; /* centre 179 minus 4px either side */
+  --pn-hint-y: 41px;
+  --pn-art-closed: 21px;
+  --pn-art-closed-r: 10.5px;
+  --pn-art-closed-y: 6px;
+}
+
+.pn-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--pn-closed-w);
+  height: var(--pn-closed-h);
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7px 0 6px;
+  background: #000;
+  border-radius: 0 0 11px 11px;
+}
+
+/* Island: no physical notch; the glass (or black) capsule is the card underneath. */
+.pn-island[data-mode="island"] .pn-notch {
+  padding: 0 6.5px 0 6px;
+  background-color: transparent;
+  border-radius: 16.5px;
+}
+
+.pn-body .pn-notch:focus-visible {
+  outline-color: #fff;
+}
+
+/* Placeholder that keeps the rings on the right; the visible thumbnail is the shared .pn-art. */
+.pn-notch-art {
+  width: 22px;
+  height: 22px;
+}
+
+.pn-notch-rings {
+  width: 20px;
+  height: 20px;
+}
+
+.pn-nr-track {
+  stroke: #333;
+}
+
+/* Light glass capsule: the source's black 18% track; #333 is too heavy there. */
+[data-theme="light"] .pn-island[data-mode="island"][data-glass="on"] .pn-nr-track {
+  stroke: rgba(0, 0, 0, 0.18);
+}
+
+.pn-nr-val {
+  stroke-dasharray: var(--c);
+  stroke-dashoffset: calc(var(--c) * (1 - var(--p)));
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* Collapsed-state content (thumbnail, rings, lyric, hint) shares the card's timeline (A6). */
+.pn-notch-rings,
+.pn-hint {
+  transition: opacity var(--pn-close-ms) var(--pn-curve);
+}
+
+/* One lyric element flies between three slots (ANIMATION_FROM_SOURCE.md 6.2):
+   closed = 20px slot under the notch, centred, shadowed; Home = slot under the artist, left-aligned,
+   no shadow; other tabs = 20px slot just below the card, centred. 11px / 400 everywhere.
+   Alignment morphs via translateX(-50% -> 0) together with the position. */
+.pn-lyric {
+  position: absolute;
+  z-index: 12;
+  top: 0;
+  left: 50%;
+  width: max-content;
+  max-width: var(--pn-lyric-closed-w);
+  display: grid;
+  justify-items: center;
+  font-size: 11px;
+  line-height: 15.4px;
+  font-weight: 400;
+  color: #ffc169;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.8),
+    0 0 6px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transform: translate(0, var(--pn-lyric-closed-y)) translateX(-50%);
+  transition:
+    transform var(--pn-close-ms) var(--pn-curve),
+    max-width var(--pn-close-ms) var(--pn-curve),
+    text-shadow var(--pn-close-ms) var(--pn-curve),
+    color 240ms var(--pn-ease-out-ca),
+    opacity 180ms var(--pn-ease-in-out);
+}
+
+/* Paused: the lyric line is hidden wherever it is (ClosedNotchLyricView.swift:147-148,233-239). */
+.pn-island.is-paused .pn-lyric {
+  opacity: 0;
+}
+
+.pn-island[data-view="home"] .pn-lyric {
+  max-width: var(--pn-lyric-home-w);
+  color: var(--pn-ink-68);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0),
+    0 0 6px rgba(0, 0, 0, 0);
+  transform: translate(calc(var(--pn-card-w) / -2 + var(--pn-lyric-home-x)), var(--pn-lyric-home-y)) translateX(0%);
+}
+
+.pn-island[data-view="ai"] .pn-lyric {
+  max-width: var(--pn-lyric-edge-w);
+  transform: translate(0, calc(var(--pn-ai-h) + 2.3px)) translateX(-50%);
+}
+
+.pn-island:not([data-view="closed"]) .pn-lyric {
+  transition:
+    transform var(--pn-open-ms) var(--pn-curve),
+    max-width var(--pn-open-ms) var(--pn-curve),
+    text-shadow var(--pn-open-ms) var(--pn-curve),
+    color 240ms var(--pn-ease-out-ca),
+    opacity 180ms var(--pn-ease-in-out);
+}
+
+.pn-island.is-switching .pn-lyric {
+  transition:
+    transform var(--pn-tab-ms) var(--pn-tab-spring),
+    max-width var(--pn-tab-ms) var(--pn-tab-spring),
+    text-shadow var(--pn-tab-ms) var(--pn-tab-spring),
+    color 240ms var(--pn-ease-out-ca),
+    opacity 180ms var(--pn-ease-in-out);
+}
+
+/* Lyric change: plain cross-fade, old and new line at the same time (A9). */
+.pn-lyric-line {
+  grid-area: 1 / 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 280ms var(--pn-ease-in-out);
+}
+
+.pn-lyric-line.is-in,
+.pn-lyric-line.is-out {
+  opacity: 0;
+}
+
+/* Island, collapsed, paused for 3s: AI usage summary in the capsule's 179px centre
+   (ROUND3_SPEC.md 3.9). Colours: black surface or dark glass first, light glass below. */
+.pn-sum {
+  --sum-name: rgba(255, 255, 255, 0.86);
+  --sum-dot: rgba(255, 255, 255, 0.38);
+  --sum-slash: rgba(255, 255, 255, 0.42);
+  --sum-a: #e07a4b;
+  --sum-b: #5ab0ff;
+  position: absolute;
+  z-index: 12;
+  top: 0;
+  left: 50%;
+  width: 179px;
+  height: 33px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-50%);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms var(--pn-ease-in-out);
+}
+
+[data-theme="light"] .pn-island[data-glass="on"] .pn-sum {
+  --sum-name: rgba(0, 0, 0, 0.77);
+  --sum-dot: rgba(0, 0, 0, 0.42);
+  --sum-slash: rgba(0, 0, 0, 0.44);
+  --sum-a: #bb663f;
+  --sum-b: #417eb7;
+}
+
+.pn-island.is-summary[data-mode="island"][data-view="closed"] .pn-sum {
+  opacity: 1;
+  transition: opacity 280ms var(--pn-ease-in-out);
+}
+
+.pn-island:not([data-view="closed"]) .pn-sum {
+  transition: opacity var(--pn-open-ms) var(--pn-curve);
+}
+
+.pn-sum-name {
+  font-family: ui-rounded, var(--pn-font);
+  font-weight: 600;
+  color: var(--sum-name);
+}
+
+.pn-sum-dot {
+  margin: 0 4px;
+  font-weight: 600;
+  color: var(--sum-dot);
+}
+
+.pn-sum-slash {
+  margin: 0 2px;
+  color: var(--sum-slash);
+}
+
+.pn-sum-a,
+.pn-sum-slash,
+.pn-sum-b {
+  font-family: var(--pn-mono);
+  font-weight: 700;
+}
+
+.pn-sum-a {
+  color: var(--sum-a);
+}
+
+.pn-sum-b {
+  color: var(--sum-b);
+}
+
+.pn-hint {
+  position: absolute;
+  z-index: 12;
+  top: var(--pn-hint-y);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--pn-ink-2);
+  pointer-events: none;
+}
+
+.pn-hint-touch {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .pn-hint-fine {
+    display: none;
+  }
+
+  .pn-hint-touch {
+    display: inline;
+  }
+}
+
+/* Expand / collapse timeline (A1, A2). WebKit does not re-lay-out every frame for layout driven by
+   registered custom properties, and drops plain transitions on an element that also transitions a
+   registered property it uses itself (ROUND3_SPEC.md 3.8). So every size, radius, inset, border width,
+   blur and opacity below is transitioned directly; --pn-t only carries the duration + curve of the
+   current state. Registered properties are used for paint-only values (gradients, masks, colours). */
+.pn-island {
+  --pn-t: var(--pn-close-ms) var(--pn-curve);
+}
+
+.pn-island:not([data-view="closed"]) {
+  --pn-t: var(--pn-open-ms) var(--pn-curve);
+}
+
+/* Paint-only progress values for the rim masks (top fade, card-corner cut-outs). */
+@property --pn-fade {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 3px;
+}
+
+/* Display mode (ROUND3_SPEC.md 3.4). Notch: hangs from the top edge with concave ears.
+   Island (no physical notch): a capsule, all corners round, no ears, no ink, no A13.
+   Liquid Glass off: solid black surface, white text, no white rim. */
+.pn-island {
+  --pn-closed-w: var(--pn-notch-w);
+  --pn-closed-h: var(--pn-notch-h);
+}
+
+.pn-island[data-mode="island"] {
+  --pn-closed-w: 249px;
+  --pn-closed-h: 33px;
+}
+
+.pn-island[data-glass="off"] {
+  --pn-ink-68: #8e8e93; /* Home lyric on black (ClosedNotchLyricView.swift:173) */
+}
+
+/* Glass card: grows out of the notch. Three boxes share one size and timeline: .pn-surface (material),
+   .pn-card (content) and .pn-card-frame (rim light). */
+.pn-surface,
+.pn-card,
+.pn-card-frame {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 8;
+  width: var(--pn-closed-w);
+  height: var(--pn-closed-h);
+  transform: translateX(-50%);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0 0 11px 11px;
+  /* No drop shadow on the glass card; only the solid card casts one, when open. */
+  box-shadow: none;
+  color: var(--pn-ink);
+  visibility: hidden;
+  transition:
+    width var(--pn-t),
+    height var(--pn-t),
+    border-radius var(--pn-t),
+    box-shadow 200ms ease,
+    visibility 0s var(--pn-close-ms);
+}
+
+.pn-island:not([data-view="closed"]) :is(.pn-surface, .pn-card, .pn-card-frame) {
+  width: var(--pn-card-w);
+  height: var(--pn-home-h);
+  border-radius: 0 0 28px 28px;
+  visibility: visible;
+  transition:
+    width var(--pn-t),
+    height var(--pn-t),
+    border-radius var(--pn-t),
+    box-shadow 200ms ease,
+    visibility 0s;
+}
+
+/* Rule for every element below: shape values (size, radius, inset, border width) are either all
+   transitioned directly, or all driven by registered properties; never both on one element.
+   Transitioning a registered property on an element makes WebKit drop that element's plain
+   width/height transitions, even when the element does not use the property. */
+
+/* Every tab has the same size (desktop 226, phones 306). */
+.pn-island[data-view="ai"] :is(.pn-surface, .pn-card, .pn-card-frame) {
+  height: var(--pn-ai-h);
+}
+
+/* Island: capsule (radius = half height) -> all corners 28. */
+.pn-island[data-mode="island"] :is(.pn-surface, .pn-card, .pn-card-frame) {
+  border-radius: 16.5px;
+}
+
+.pn-island[data-mode="island"]:not([data-view="closed"]) :is(.pn-surface, .pn-card, .pn-card-frame) {
+  border-radius: 28px;
+}
+
+/* Island has no notch to hide the collapsed card behind: the capsule is the card itself, and it must
+   show at once when switching from a collapsed Notch (the collapse list delays visibility). */
+.pn-island[data-mode="island"] .pn-card {
+  visibility: visible;
+}
+
+.pn-island[data-mode="island"][data-view="closed"] .pn-card {
+  transition:
+    width var(--pn-t),
+    height var(--pn-t),
+    border-radius var(--pn-t),
+    box-shadow 200ms ease,
+    visibility 0s;
+}
+
+/* Black shadow around the solid card (ContentView.swift:596-603). */
+.pn-island[data-glass="off"]:not([data-view="closed"]) .pn-card {
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.7);
+}
+
+/* The material is one element, cut to the whole outline (ears included) by clip-path, so there is no
+   joint between card and ears. --fill-x (ear size) and --fill are redrawn by JS each frame; the values
+   here are the collapsed notch, for the first paint and without JS. Visible in every state: the
+   collapsed notch keeps its 6px ears. */
+.pn-surface {
+  overflow: visible;
+  visibility: visible;
+  pointer-events: none;
+}
+
+.pn-surface-fill {
+  --fill-x: 6px;
+  --fill: path("M0,-60V0C4.08,0,6,1.92,6,6V23A11,11,0,0,0,17,34H225A11,11,0,0,0,236,23V6C236,1.92,237.92,0,242,0V-60Z");
+  position: absolute;
+  inset: 0 calc(-1 * var(--fill-x));
+  border: 0;
+  box-shadow: none;
+  clip-path: var(--fill);
+}
+
+@media (max-width: 767.98px) {
+  .pn-surface-fill {
+    --fill: path("M0,-60V0C4.08,0,6,1.92,6,6V23A11,11,0,0,0,17,34H195A11,11,0,0,0,206,23V6C206,1.92,207.92,0,212,0V-60Z");
+  }
+}
+
+/* A13: the surface starts black and turns into glass with the expand progress (Notch + Glass).
+   Island + Glass: glass from the start. Liquid Glass off: always black. */
+.pn-surface-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 1;
+  transition: opacity var(--pn-t);
+}
+
+.pn-island:not([data-view="closed"]) .pn-surface-fill::before,
+.pn-island[data-mode="island"] .pn-surface-fill::before {
+  opacity: 0;
+}
+
+.pn-island[data-glass="off"] .pn-surface-fill::before {
+  opacity: 1;
+}
+
+/* Switching Liquid Glass or the mode: the surface changes on its own 200ms clock. */
+.pn-island.is-morph .pn-surface-fill::before {
+  transition: opacity 200ms ease;
+}
+
+/* Text and tile colours on the black surface: white set, same in both themes
+   (LiquidGlassAppearance.swift:15-62, NotchAIUsageView.swift:408-415, BoringHeader.swift:65-77).
+   Paint-only, so registered colours are safe to transition. */
+@property --pn-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0b0d1a;
+}
+
+@property --pn-ink-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(11, 13, 26, 0.72);
+}
+
+@property --pn-ink-65 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(11, 13, 26, 0.65);
+}
+
+@property --pn-tile {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(11, 13, 26, 0.07);
+}
+
+@property --pn-tile-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(11, 13, 26, 0.08);
+}
+
+.pn-island[data-glass="off"] .pn-card {
+  --pn-ink: #fff;
+  --pn-ink-2: rgba(255, 255, 255, 0.65);
+  --pn-ink-65: rgba(255, 255, 255, 0.65);
+  --pn-tile: rgba(255, 255, 255, 0.075);
+  --pn-tile-border: rgba(255, 255, 255, 0.1);
+}
+
+.pn-tabs,
+.pn-home,
+.pn-ai-head,
+.pn-ai-grid {
+  color: var(--pn-ink);
+}
+
+.pn-home,
+.pn-ai-head,
+.pn-ai-grid {
+  transition:
+    --pn-ink 200ms ease,
+    --pn-ink-2 200ms ease,
+    --pn-ink-65 200ms ease,
+    --pn-tile 200ms ease,
+    --pn-tile-border 200ms ease;
+}
+
+.pn-island[data-glass="off"] .pn-ai-tile {
+  border-color: rgba(255, 255, 255, 0.14) rgba(255, 255, 255, 0.095) rgba(255, 255, 255, 0.05);
+}
+
+/* Physical notch blending (6.3): two blurred black capsules instead of a hard notch block.
+   W = 200, h = 34. Clipped by the surface. Notch + Liquid Glass only. */
+.pn-ink {
+  transition: opacity 200ms linear;
+}
+
+.pn-island:is([data-mode="island"], [data-glass="off"]) .pn-ink {
+  opacity: 0;
+}
+
+.pn-ink::before,
+.pn-ink::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+.pn-ink::before {
+  top: -28.9px;
+  width: 308.8px;
+  height: 85px;
+  background: rgba(0, 0, 0, 0.28);
+  filter: blur(10.9px);
+}
+
+.pn-ink::after {
+  top: -22.1px;
+  width: 281.6px;
+  height: 68px;
+  background: #000;
+  filter: blur(5.4px);
+}
+
+/* Frame: rim lights. Always visible: the collapsed notch keeps its rim light.
+   Sits above the notch so the rims are not hidden under it; the interior ignores the pointer.
+   Inline-size container: the rim's light spots scale with the card width (cqw). */
+.pn-island .pn-card-frame {
+  z-index: 12;
+  overflow: visible;
+  pointer-events: none;
+  visibility: visible;
+  container-type: inline-size;
+}
+
+/* Concave top ears: r = 6 (closed) -> 22 (open; 19 without Liquid Glass; none in Island). Nothing is
+   painted here: the element only carries the animated size, which JS reads to draw the outline. */
+.pn-ear {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  transition:
+    width var(--pn-t),
+    height var(--pn-t);
+}
+
+.pn-island:not([data-view="closed"]) .pn-ear {
+  width: 22px;
+  height: 22px;
+}
+
+.pn-island[data-glass="off"]:not([data-view="closed"]) .pn-ear {
+  width: 19px;
+  height: 19px;
+}
+
+.pn-island[data-mode="island"] .pn-ear {
+  width: 0;
+  height: 0;
+}
+
+/* ---------- Flowing rim light (ROUND3_SPEC.md 2) ----------
+   A precomputed loop in the app, not audio-driven: one animation per variable, ease-in-out
+   alternate approximates each sine (half period = duration). Runs only while playing and the
+   stage is on screen; static without JS and under reduced motion. */
+@property --x1 {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --x2 {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 14%;
+}
+
+@property --y2 {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 72%;
+}
+
+@property --x3 {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 86%;
+}
+
+@property --y3 {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 72%;
+}
+
+@property --x4 {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --a1 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.75;
+}
+
+@property --a2 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.65;
+}
+
+@property --a3 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.65;
+}
+
+@property --a4 {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.7;
+}
+
+@property --s1 {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 25%;
+}
+
+@property --s3 {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 75%;
+}
+
+@keyframes pn-x1 {
+  from {
+    --x1: 42%;
+  }
+  to {
+    --x1: 58%;
+  }
+}
+
+@keyframes pn-x2 {
+  from {
+    --x2: 0%;
+  }
+  to {
+    --x2: 28%;
+  }
+}
+
+@keyframes pn-y2 {
+  from {
+    --y2: 50%;
+  }
+  to {
+    --y2: 94%;
+  }
+}
+
+@keyframes pn-x3 {
+  from {
+    --x3: 72%;
+  }
+  to {
+    --x3: 100%;
+  }
+}
+
+@keyframes pn-y3 {
+  from {
+    --y3: 50%;
+  }
+  to {
+    --y3: 94%;
+  }
+}
+
+@keyframes pn-x4 {
+  from {
+    --x4: 12%;
+  }
+  to {
+    --x4: 88%;
+  }
+}
+
+@keyframes pn-a1 {
+  from {
+    --a1: 0.57;
+  }
+  to {
+    --a1: 0.98;
+  }
+}
+
+@keyframes pn-a2 {
+  from {
+    --a2: 0.38;
+  }
+  to {
+    --a2: 0.93;
+  }
+}
+
+@keyframes pn-a3 {
+  from {
+    --a3: 0.38;
+  }
+  to {
+    --a3: 0.93;
+  }
+}
+
+@keyframes pn-a4 {
+  from {
+    --a4: 0.42;
+  }
+  to {
+    --a4: 0.96;
+  }
+}
+
+@keyframes pn-s {
+  from {
+    --s1: 12%;
+    --s3: 62%;
+  }
+  to {
+    --s1: 38%;
+    --s3: 88%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pn-js .pn-flow {
+    animation:
+      pn-x1 2s ease-in-out infinite alternate,
+      pn-x2 1.6s ease-in-out infinite alternate,
+      pn-y2 2s ease-in-out infinite alternate,
+      pn-x3 1.6s ease-in-out -0.7s infinite alternate,
+      pn-y3 2s ease-in-out -0.5s infinite alternate,
+      pn-x4 2.667s ease-in-out infinite alternate,
+      pn-a1 0.89s ease-in-out infinite alternate,
+      pn-a2 0.667s ease-in-out infinite alternate,
+      pn-a3 0.571s ease-in-out infinite alternate,
+      pn-a4 0.381s ease-in-out infinite alternate,
+      pn-s 2.667s ease-in-out infinite alternate;
+  }
+
+  .pn-island:is(.is-paused, .is-idle) .pn-flow {
+    animation-play-state: paused;
+  }
+}
+
+/* Two sets: outward (Notch) and inward (Island). Cross-fade 200ms when the mode changes. */
+.pn-rimset,
+.pn-flow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.pn-rimset {
+  /* Keep plus-lighter inside the set, so it does not change how Chrome groups the layers around it. */
+  isolation: isolate;
+  transition:
+    opacity 200ms linear,
+    visibility 0s;
+}
+
+.pn-island[data-mode="island"] .pn-rimset-out,
+.pn-island:not([data-mode="island"]) .pn-rimset-in {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms linear,
+    visibility 0s 200ms;
+}
+
+/* Paused: the flow stops where it is and fades out, the white rim fades in (320ms). */
+.pn-flow {
+  transition:
+    opacity 320ms var(--pn-ease-in-out),
+    visibility 0s;
+}
+
+.pn-island.is-paused .pn-flow {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 320ms var(--pn-ease-in-out),
+    visibility 0s 320ms;
+}
+
+.pn-rim-clip,
+.pn-rim-blur,
+.pn-rim-ring {
+  position: absolute;
+}
+
+.pn-rim-blur {
+  inset: 0;
+  transition:
+    filter var(--pn-t),
+    opacity var(--pn-t);
+}
+
+/* Gradient border: transparent border, light field painted under it, padding box masked out.
+   Border width, inset and radius are set per state below and transitioned directly. */
+.pn-rim-ring {
+  --e: 255, 213, 186;
+  --e1: 0.54;
+  --p: 0.42;
+  --h: 0.56;
+  --e2: 0.68;
+  border: 1px solid transparent;
+  background-origin: border-box;
+  background-clip: border-box;
+  background-image:
+    radial-gradient(circle 190px at var(--x1) 100%, rgba(240, 123, 50, var(--a1)), rgba(240, 123, 50, 0)),
+    radial-gradient(circle 150px at var(--x2) var(--y2), rgba(240, 211, 65, var(--a2)), rgba(240, 211, 65, 0)),
+    radial-gradient(circle 150px at var(--x3) var(--y3), rgba(240, 211, 65, var(--a3)), rgba(240, 211, 65, 0)),
+    radial-gradient(circle 110px at var(--x4) 96%, rgba(255, 213, 186, var(--a4)), rgba(255, 213, 186, 0)),
+    linear-gradient(
+      to bottom right,
+      rgba(var(--e), var(--e1)),
+      rgba(240, 123, 50, var(--p)) var(--s1),
+      rgba(240, 211, 65, var(--h)) 50%,
+      rgba(240, 123, 50, var(--p)) var(--s3),
+      rgba(var(--e), var(--e2))
+    );
+  /* Light spots scale with the card: 190/150/110px at 640 wide, about 70/55/40px collapsed. */
+  background-image:
+    radial-gradient(circle 29.7cqw at var(--x1) 100%, rgba(240, 123, 50, var(--a1)), rgba(240, 123, 50, 0)),
+    radial-gradient(circle 23.4cqw at var(--x2) var(--y2), rgba(240, 211, 65, var(--a2)), rgba(240, 211, 65, 0)),
+    radial-gradient(circle 23.4cqw at var(--x3) var(--y3), rgba(240, 211, 65, var(--a3)), rgba(240, 211, 65, 0)),
+    radial-gradient(circle 17.2cqw at var(--x4) 96%, rgba(255, 213, 186, var(--a4)), rgba(255, 213, 186, 0)),
+    linear-gradient(
+      to bottom right,
+      rgba(var(--e), var(--e1)),
+      rgba(240, 123, 50, var(--p)) var(--s1),
+      rgba(240, 211, 65, var(--h)) 50%,
+      rgba(240, 123, 50, var(--p)) var(--s3),
+      rgba(var(--e), var(--e2))
+    );
+  -webkit-mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) padding-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition:
+    border-width var(--pn-t),
+    inset var(--pn-t),
+    border-radius var(--pn-t);
+}
+
+.pn-rim-ring.pn-caustic {
+  --e: 240, 111, 31;
+  --e1: 0.34;
+  --p: 0.58;
+  --h: 0.72;
+  --e2: 0.34;
+}
+
+/* Outward set (Notch): strips of one contour (ear curve, side, bottom corner), outside the shape only.
+   The contour is drawn by powernotch.js from the live card and ear sizes (NotchRimShape); the values
+   here are the collapsed notch, for the first paint and without JS. */
+.pn-rimset-out {
+  --rim-x: 24px; /* ear 6 + haloBleed 18 */
+  --rim-a: 98.9deg;
+  --rim-1: path(
+    evenodd,
+    "M18,-60V4.5C19.02,4.5,19.5,4.98,19.5,6V23A15.5,15.5,0,0,0,35,38.5H243A15.5,15.5,0,0,0,258.5,23V6C258.5,4.98,258.98,4.5,260,4.5V-60ZM18,-60V-4.5C25.14,-4.5,28.5,-1.14,28.5,6V23A6.5,6.5,0,0,0,35,29.5H243A6.5,6.5,0,0,0,249.5,23V6C249.5,-1.14,252.86,-4.5,260,-4.5V-60Z"
+  );
+  --rim-2: path(
+    evenodd,
+    "M18,-60V2.1C20.65,2.1,21.9,3.35,21.9,6V23A13.1,13.1,0,0,0,35,36.1H243A13.1,13.1,0,0,0,256.1,23V6C256.1,3.35,257.35,2.1,260,2.1V-60ZM18,-60V-2.1C23.51,-2.1,26.1,0.49,26.1,6V23A8.9,8.9,0,0,0,35,31.9H243A8.9,8.9,0,0,0,251.9,23V6C251.9,0.49,254.49,-2.1,260,-2.1V-60Z"
+  );
+  --rim-3: path(
+    evenodd,
+    "M18,-60V0.85C21.5,0.85,23.15,2.5,23.15,6V23A11.85,11.85,0,0,0,35,34.85H243A11.85,11.85,0,0,0,254.85,23V6C254.85,2.5,256.5,0.85,260,0.85V-60ZM18,-60V0C22.08,0,24,1.92,24,6V23A11,11,0,0,0,35,34H243A11,11,0,0,0,254,23V6C254,1.92,255.92,0,260,0V-60Z"
+  );
+  --rim-out: path(
+    evenodd,
+    "M-60-60H338V114H-60ZM18,-60V0C22.08,0,24,1.92,24,6V23A11,11,0,0,0,35,34H243A11,11,0,0,0,254,23V6C254,1.92,255.92,0,260,0V-60Z"
+  );
+  --rim-w: path(
+    evenodd,
+    "M18,-60V0.8C21.54,0.8,23.2,2.46,23.2,6V23A11.8,11.8,0,0,0,35,34.8H243A11.8,11.8,0,0,0,254.8,23V6C254.8,2.46,256.46,0.8,260,0.8V-60ZM18,-60V0C22.08,0,24,1.92,24,6V23A11,11,0,0,0,35,34H243A11,11,0,0,0,254,23V6C254,1.92,255.92,0,260,0V-60Z"
+  );
+}
+
+@media (max-width: 767.98px) {
+  .pn-rimset-out {
+    --rim-1: path(
+      evenodd,
+      "M18,-60V4.5C19.02,4.5,19.5,4.98,19.5,6V23A15.5,15.5,0,0,0,35,38.5H213A15.5,15.5,0,0,0,228.5,23V6C228.5,4.98,228.98,4.5,230,4.5V-60ZM18,-60V-4.5C25.14,-4.5,28.5,-1.14,28.5,6V23A6.5,6.5,0,0,0,35,29.5H213A6.5,6.5,0,0,0,219.5,23V6C219.5,-1.14,222.86,-4.5,230,-4.5V-60Z"
+    );
+    --rim-2: path(
+      evenodd,
+      "M18,-60V2.1C20.65,2.1,21.9,3.35,21.9,6V23A13.1,13.1,0,0,0,35,36.1H213A13.1,13.1,0,0,0,226.1,23V6C226.1,3.35,227.35,2.1,230,2.1V-60ZM18,-60V-2.1C23.51,-2.1,26.1,0.49,26.1,6V23A8.9,8.9,0,0,0,35,31.9H213A8.9,8.9,0,0,0,221.9,23V6C221.9,0.49,224.49,-2.1,230,-2.1V-60Z"
+    );
+    --rim-3: path(
+      evenodd,
+      "M18,-60V0.85C21.5,0.85,23.15,2.5,23.15,6V23A11.85,11.85,0,0,0,35,34.85H213A11.85,11.85,0,0,0,224.85,23V6C224.85,2.5,226.5,0.85,230,0.85V-60ZM18,-60V0C22.08,0,24,1.92,24,6V23A11,11,0,0,0,35,34H213A11,11,0,0,0,224,23V6C224,1.92,225.92,0,230,0V-60Z"
+    );
+    --rim-out: path(
+      evenodd,
+      "M-60-60H308V114H-60ZM18,-60V0C22.08,0,24,1.92,24,6V23A11,11,0,0,0,35,34H213A11,11,0,0,0,224,23V6C224,1.92,225.92,0,230,0V-60Z"
+    );
+    --rim-w: path(
+      evenodd,
+      "M18,-60V0.8C21.54,0.8,23.2,2.46,23.2,6V23A11.8,11.8,0,0,0,35,34.8H213A11.8,11.8,0,0,0,224.8,23V6C224.8,2.46,226.46,0.8,230,0.8V-60ZM18,-60V0C22.08,0,24,1.92,24,6V23A11,11,0,0,0,35,34H213A11,11,0,0,0,224,23V6C224,1.92,225.92,0,230,0V-60Z"
+    );
+  }
+}
+
+/* topEdgeFadeMask: collapsed 0.8 -> 3px, expanded 1 -> 6px (NotchShape.swift:847-855). --pn-fade is registered and
+   paint-only; these elements have no shape transitions. */
+.pn-rimset-out :is(.pn-rim-clip, .pn-rim-white) {
+  --pn-fade-0: 0.8px;
+  --pn-fade: 3px;
+  inset: 0 calc(-1 * var(--rim-x)) -18px;
+  -webkit-mask: linear-gradient(to bottom, transparent var(--pn-fade-0), #000 var(--pn-fade));
+  mask: linear-gradient(to bottom, transparent var(--pn-fade-0), #000 var(--pn-fade));
+}
+
+.pn-rimset-out .pn-rim-clip {
+  clip-path: var(--rim-out);
+  transition: --pn-fade var(--pn-t);
+}
+
+.pn-island:not([data-view="closed"]) .pn-rimset-out :is(.pn-rim-clip, .pn-rim-white) {
+  --pn-fade-0: 1px;
+  --pn-fade: 6px;
+}
+
+.pn-rimset-out :is(.pn-rim-l2, .pn-rim-l3) {
+  mix-blend-mode: plus-lighter;
+}
+
+.pn-rimset-out .pn-rim-ring {
+  inset: 0;
+  border: 0;
+  -webkit-mask: none;
+  mask: none;
+  transition: none;
+}
+
+.pn-rimset-out .pn-rim-l1 .pn-rim-ring {
+  clip-path: var(--rim-1);
+}
+
+.pn-rimset-out .pn-rim-l2 .pn-rim-ring {
+  clip-path: var(--rim-2);
+}
+
+.pn-rimset-out .pn-rim-l3 .pn-rim-ring {
+  clip-path: var(--rim-3);
+}
+
+/* Blur and opacity per state from NotchShape.swift:932-984; overall 0.94 collapsed, 1 expanded. */
+.pn-rimset-out .pn-rim-l1 .pn-rim-blur {
+  filter: blur(5.5px);
+  opacity: 0.696; /* 0.74 x 0.94 */
+}
+
+.pn-rimset-out .pn-rim-l2 .pn-rim-blur {
+  filter: blur(2.2px);
+  opacity: 0.808; /* 0.86 x 0.94 */
+}
+
+.pn-rimset-out .pn-rim-l3 .pn-rim-blur {
+  opacity: 0.94;
+}
+
+.pn-island:not([data-view="closed"]) .pn-rimset-out .pn-rim-l1 .pn-rim-blur {
+  filter: blur(7px);
+  opacity: 0.62;
+}
+
+.pn-island:not([data-view="closed"]) .pn-rimset-out .pn-rim-l2 .pn-rim-blur {
+  filter: blur(2.8px);
+  opacity: 0.78;
+}
+
+.pn-island:not([data-view="closed"]) .pn-rimset-out .pn-rim-l3 .pn-rim-blur {
+  opacity: 1;
+}
+
+/* Inward set (Island): inside the shape, all four edges (NotchShape.swift:994-1045).
+   Ring inset -b/2, radius = card radius + b/2 (capsule 16.5, open 28). */
+.pn-rimset-in .pn-rim-clip {
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  mix-blend-mode: plus-lighter;
+}
+
+.pn-rimset-in .pn-rim-l1 .pn-rim-ring {
+  inset: -2.2px;
+  border-width: 4.4px;
+  border-radius: 18.7px;
+}
+
+.pn-rimset-in .pn-rim-l1 .pn-rim-blur {
+  filter: blur(2.3px);
+}
+
+.pn-rimset-in .pn-rim-l2 .pn-rim-ring {
+  inset: -1.25px;
+  border-width: 2.5px;
+  border-radius: 17.75px;
+}
+
+.pn-rimset-in .pn-rim-l2 .pn-rim-blur {
+  filter: blur(1.5px);
+  opacity: 0.62;
+}
+
+.pn-rimset-in .pn-rim-l3 .pn-rim-ring {
+  inset: -0.575px;
+  border-width: 1.15px;
+  border-radius: 17.075px;
+}
+
+.pn-island:not([data-view="closed"]) .pn-rimset-in .pn-rim-l1 .pn-rim-ring {
+  border-radius: 30.2px;
+}
+
+.pn-island:not([data-view="closed"]) .pn-rimset-in .pn-rim-l2 .pn-rim-ring {
+  border-radius: 29.25px;
+}
+
+.pn-island:not([data-view="closed"]) .pn-rimset-in .pn-rim-l3 .pn-rim-ring {
+  border-radius: 28.575px;
+}
+
+/* While fading out after a switch to Notch, the inward rings follow the notch's corners. */
+.pn-island:not([data-mode="island"]) .pn-rimset-in .pn-rim-l1 .pn-rim-ring {
+  border-radius: 2.2px 2.2px 13.2px 13.2px;
+}
+
+.pn-island:not([data-mode="island"]) .pn-rimset-in .pn-rim-l2 .pn-rim-ring {
+  border-radius: 1.25px 1.25px 12.25px 12.25px;
+}
+
+.pn-island:not([data-mode="island"]) .pn-rimset-in .pn-rim-l3 .pn-rim-ring {
+  border-radius: 0.575px 0.575px 11.575px 11.575px;
+}
+
+.pn-island:not([data-mode="island"]):not([data-view="closed"]) .pn-rimset-in .pn-rim-l1 .pn-rim-ring {
+  border-radius: 2.2px 2.2px 30.2px 30.2px;
+}
+
+.pn-island:not([data-mode="island"]):not([data-view="closed"]) .pn-rimset-in .pn-rim-l2 .pn-rim-ring {
+  border-radius: 1.25px 1.25px 29.25px 29.25px;
+}
+
+.pn-island:not([data-mode="island"]):not([data-view="closed"]) .pn-rimset-in .pn-rim-l3 .pn-rim-ring {
+  border-radius: 0.575px 0.575px 28.575px 28.575px;
+}
+
+/* Rim light while paused: thin white diagonal stroke. Notch: just outside the contour, ears included
+   (outwardGlassRimShape); Island: inside the edge, all the way round.
+   Not shown without Liquid Glass (ContentView.swift:549). */
+.pn-rim-white {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.1) 45%,
+    rgba(255, 255, 255, 0.12) 70%,
+    rgba(255, 255, 255, 0.55)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 320ms var(--pn-ease-in-out);
+}
+
+.pn-rimset-in .pn-rim-white {
+  padding: 1px;
+}
+
+.pn-rimset-out .pn-rim-white {
+  padding: 0;
+  border-radius: 0;
+  /* The app's crystal hairline and diagonal glint added up (ROUND3_SPEC.md 2.6), aimed at the real
+     bottom-right corner so both ears are bright. The gradient box is the app's canvas: bleed 6, not 18. */
+  background: linear-gradient(
+      var(--rim-a),
+      rgba(255, 255, 255, 0.7),
+      rgba(255, 255, 255, 0.37) 16%,
+      rgba(255, 255, 255, 0.16) 45%,
+      rgba(255, 255, 255, 0.25) 72%,
+      rgba(255, 255, 255, 0.62) 90%,
+      rgba(255, 255, 255, 0.8)
+    )
+    12px 0 / calc(100% - 24px) calc(100% - 12px) no-repeat;
+  clip-path: var(--rim-w);
+  -webkit-mask: linear-gradient(to bottom, transparent var(--pn-fade-0), #000 var(--pn-fade));
+  mask: linear-gradient(to bottom, transparent var(--pn-fade-0), #000 var(--pn-fade));
+  transition:
+    opacity 320ms var(--pn-ease-in-out),
+    --pn-fade var(--pn-t);
+}
+
+.pn-island.is-paused .pn-rim-white {
+  opacity: 0.9;
+}
+
+.pn-island.is-paused:not([data-view="closed"]) .pn-rim-white {
+  opacity: 0.82;
+}
+
+.pn-island.is-paused[data-glass="off"] .pn-rim-white {
+  opacity: 0;
+}
+
+/* Shared album art: notch thumbnail (22px, radius 8) <-> Home cover (154px, radius 14).
+   Position (translate), width, height and radius transition; no scale, so the radius stays right.
+   The separate `scale` (pause) applies after `translate`, so it does not move the cover. */
+.pn-art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 13;
+  width: var(--pn-art-closed);
+  height: var(--pn-art-closed);
+  border-radius: var(--pn-art-closed-r);
+  pointer-events: none;
+  background: linear-gradient(135deg, #fdd977, #f08a4b 40%, #7a4fd0 70%, #3dd5fb);
+  translate: calc(var(--pn-closed-w) / -2 + 6px) var(--pn-art-closed-y);
+  transition:
+    translate var(--pn-close-ms) var(--pn-curve),
+    width var(--pn-close-ms) var(--pn-curve),
+    height var(--pn-close-ms) var(--pn-curve),
+    border-radius var(--pn-close-ms) var(--pn-curve),
+    opacity var(--pn-close-ms) var(--pn-curve),
+    scale 740ms var(--pn-smooth);
+}
+
+/* Paused: cover shrinks to 0.85 under a 45% black veil (NotchHomeView.swift:85,95-100). */
+.pn-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #000;
+  opacity: 0;
+  transition: opacity 740ms var(--pn-smooth);
+}
+
+.pn-island:not([data-view="closed"]) .pn-art {
+  width: var(--pn-cover);
+  height: var(--pn-cover);
+  border-radius: var(--pn-cover-r);
+  translate: calc(var(--pn-card-w) / -2 + var(--pn-cover-x)) var(--pn-cover-y);
+}
+
+.pn-island[data-view="home"] .pn-art {
+  transition:
+    translate var(--pn-open-ms) var(--pn-curve),
+    width var(--pn-open-ms) var(--pn-curve),
+    height var(--pn-open-ms) var(--pn-curve),
+    border-radius var(--pn-open-ms) var(--pn-curve),
+    opacity var(--pn-open-ms) var(--pn-curve),
+    scale 740ms var(--pn-smooth);
+}
+
+.pn-island.is-paused[data-view="home"] .pn-art {
+  scale: 0.85;
+}
+
+.pn-island.is-paused[data-view="home"] .pn-art::after {
+  opacity: 0.45;
+}
+
+/* Other tabs have no album art: fade out in place, then park at the cover position. */
+.pn-island[data-view="ai"] .pn-art {
+  opacity: 0;
+  transition:
+    opacity var(--pn-open-ms) var(--pn-curve),
+    translate 0s var(--pn-tab-ms),
+    width 0s var(--pn-tab-ms),
+    height 0s var(--pn-tab-ms),
+    border-radius 0s var(--pn-tab-ms),
+    scale 740ms var(--pn-smooth);
+}
+
+.pn-island.is-switching[data-view="home"] .pn-art {
+  transition:
+    opacity var(--pn-tab-ms) var(--pn-tab-spring),
+    scale 740ms var(--pn-smooth);
+}
+
+.pn-island.is-switching[data-view="ai"] .pn-art {
+  transition:
+    opacity var(--pn-tab-ms) var(--pn-tab-spring),
+    translate 0s var(--pn-tab-ms),
+    width 0s var(--pn-tab-ms),
+    height 0s var(--pn-tab-ms),
+    border-radius 0s var(--pn-tab-ms),
+    scale 740ms var(--pn-smooth);
+}
+
+/* Leaving a tab without art: jump (invisible) to the notch, then fade in there. */
+.pn-island.is-snap .pn-art {
+  transition: opacity var(--pn-close-ms) var(--pn-curve);
+}
+
+/* Open: the hard notch block gives way to the blurred ink (.pn-ink); the button keeps its hit area. */
+.pn-notch {
+  transition:
+    width var(--pn-close-ms) var(--pn-curve),
+    height var(--pn-close-ms) var(--pn-curve),
+    background-color var(--pn-close-ms) var(--pn-curve);
+}
+
+.pn-island:not([data-view="closed"]) .pn-notch {
+  width: var(--pn-notch-w-open);
+  background-color: transparent;
+  transition:
+    width var(--pn-open-ms) var(--pn-curve),
+    height var(--pn-open-ms) var(--pn-curve),
+    background-color var(--pn-open-ms) var(--pn-curve);
+}
+
+/* Switching Notch <-> Island: the physical notch appears / disappears with a 200ms fade. */
+.pn-island.is-morph .pn-notch {
+  transition:
+    width var(--pn-open-ms) var(--pn-curve),
+    height var(--pn-open-ms) var(--pn-curve),
+    background-color 200ms linear;
+}
+
+.pn-island:not([data-view="closed"]) :is(.pn-notch-rings, .pn-hint) {
+  opacity: 0;
+  transition: opacity var(--pn-open-ms) var(--pn-curve);
+}
+
+.pn-island.is-hint-done .pn-hint {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms linear,
+    visibility 0s 200ms;
+}
+
+/* Panels are laid out at the final card width and clipped while the card grows.
+   Opacity only (A3); Home blurs 0 -> 30px while collapsing (A4). */
+.pn-panel {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--pn-card-w);
+  margin-left: calc(var(--pn-card-w) / -2);
+  padding: 0 14px 14px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--pn-close-ms) var(--pn-curve),
+    filter var(--pn-close-ms) var(--pn-curve),
+    visibility 0s var(--pn-close-ms);
+}
+
+.pn-island[data-view="closed"] .pn-panel-home {
+  filter: blur(30px);
+}
+
+/* Open, inactive tab: fades out with the tab spring (A8). */
+.pn-island:not([data-view="closed"]) .pn-panel {
+  transition:
+    opacity var(--pn-tab-ms) var(--pn-tab-spring),
+    visibility 0s var(--pn-tab-ms);
+}
+
+.pn-island[data-view="home"] .pn-panel-home,
+.pn-island[data-view="ai"] .pn-panel-ai {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--pn-open-ms) var(--pn-curve),
+    filter 0s,
+    visibility 0s;
+}
+
+.pn-island.is-switching[data-view="home"] .pn-panel-home,
+.pn-island.is-switching[data-view="ai"] .pn-panel-ai {
+  transition:
+    opacity var(--pn-tab-ms) var(--pn-tab-spring),
+    filter 0s,
+    visibility 0s;
+}
+
+/* Tabs (S4, B1-B3) */
+.pn-tabs {
+  --pn-tab-w: 36.5px;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--pn-tile);
+  opacity: 0;
+  transition: opacity var(--pn-close-ms) var(--pn-curve);
+}
+
+.pn-island:not([data-view="closed"]) .pn-tabs {
+  opacity: 1;
+  transition: opacity var(--pn-open-ms) var(--pn-curve);
+}
+
+.pn-tab-slider {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: var(--pn-tab-w);
+  height: 24px;
+  border-radius: 999px;
+  background: var(--pn-glass-border);
+  transition: transform var(--pn-tab-ms) var(--pn-tab-spring);
+}
+
+.pn-island[data-glass="off"] .pn-tabs {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.pn-island[data-glass="off"] .pn-tab-slider {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.pn-island[data-tab="ai"] .pn-tab-slider {
+  transform: translateX(calc(var(--pn-tab-w) + 2px));
+}
+
+.pn-tab {
+  position: relative;
+  width: var(--pn-tab-w);
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  transition:
+    background-color 160ms var(--pn-ease-out-ca),
+    transform var(--pn-press-ms) var(--pn-press-spring);
+}
+
+.pn-tab svg {
+  width: 12.5px;
+  height: 12.5px;
+  stroke-width: 2.2;
+}
+
+.pn-tab[aria-selected="false"]:hover {
+  background: var(--pn-tile);
+}
+
+.pn-tab:active {
+  transform: scale(0.94);
+}
+
+/* Home panel (S5, S6): content starts 8px below the tab bar */
+.pn-home {
+  margin-top: 58px;
+  height: 154px;
+  display: grid;
+  grid-template-columns: 154px 10px minmax(0, 1fr) 15px 215px;
+  grid-template-areas:
+    "cover . meta . cal"
+    "cover . player . cal";
+  grid-template-rows: auto 1fr;
+}
+
+/* Layout placeholder; the visible cover is the shared .pn-art */
+.pn-cover {
+  grid-area: cover;
+  align-self: end;
+  width: 154px;
+  height: 154px;
+}
+
+.pn-meta {
+  grid-area: meta;
+  min-width: 0;
+  padding-top: 6px;
+}
+
+.pn-meta p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Track and artist: system headline, 13px (NotchHomeView.swift:172-186) */
+.pn-track {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+}
+
+.pn-artist {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--pn-ink-65);
+}
+
+/* 15.4px slot for the flying .pn-lyric (kept for layout, not shown) */
+.pn-now-lyric {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 15.4px;
+  visibility: hidden;
+}
+
+.pn-player {
+  grid-area: player;
+  align-self: end;
+}
+
+.pn-progress {
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--pn-tile-border);
+  overflow: hidden;
+}
+
+.pn-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 2px;
+  background: var(--pn-ink);
+  opacity: 0.7;
+}
+
+.pn-controls {
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pn-ctl {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.pn-ctl svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pn-ctl-deco {
+  opacity: 0.55;
+}
+
+button.pn-ctl:hover {
+  background: var(--pn-tile);
+}
+
+.pn-play .pn-i-play,
+.pn-play[data-playing="false"] .pn-i-pause {
+  display: none;
+}
+
+.pn-play[data-playing="false"] .pn-i-play {
+  display: block;
+}
+
+.pn-cal {
+  grid-area: cal;
+  padding-top: 6px;
+}
+
+.pn-cal-month {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.pn-cal-y {
+  font-weight: 400;
+  color: var(--pn-ink-2);
+}
+
+.pn-cal-days {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+}
+
+.pn-cal-days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.pn-cal-wd {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--pn-ink-2);
+}
+
+.pn-cal-d {
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pn-cal-days .is-today .pn-cal-d {
+  background: #0071e3;
+  color: #fff;
+}
+
+.pn-cal-ev {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+.pn-cal-ev span {
+  display: block;
+  font-weight: 400;
+  color: var(--pn-ink-2);
+}
+
+/* AI Usage panel: 14 + tabs 28 + 8 + head 18 + 6 + 2 x 66 + 6 + 14 = 226 */
+.pn-ai-head {
+  margin-top: 50px;
+  height: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  line-height: 18px;
+}
+
+.pn-ai-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pn-badge {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  background: var(--pn-tile);
+  border: 1px solid var(--pn-tile-border);
+}
+
+.pn-ai-legend {
+  font-size: 12px;
+  color: var(--pn-ink-2);
+}
+
+.pn-ai-grid {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pn-ai-tile {
+  height: 66px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--pn-tile);
+  border: 1px solid var(--pn-tile-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pn-ring {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.pn-body .pn-ring-track {
+  stroke: currentColor;
+  stroke-opacity: 0.15;
+}
+
+/* Rings show their final value and fade in with the panel (A10). */
+.pn-body .pn-ring-val {
+  stroke-linecap: round;
+  stroke-dasharray: var(--c);
+  stroke-dashoffset: calc(var(--c) * (1 - var(--p)));
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.pn-ai-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pn-ai-name {
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pn-ai-val {
+  font-family: var(--pn-mono);
+  font-size: 12px;
+  color: var(--pn-ink-2);
+}
+
+.pn-ai-amt {
+  font-family: var(--pn-mono);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Spacer that reserves the notch area on phones */
+.pn-notch-area {
+  display: none;
+}
+
+/* ---------- Status switcher ("dock") ---------- */
+
+.pn-dock {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  z-index: 4;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 18px;
+  white-space: nowrap;
+}
+
+.pn-dock-row,
+.pn-dock-mode {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Divider between the view buttons and the display settings */
+.pn-dock-sep {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 6px;
+  background: var(--pn-glass-border);
+}
+
+.pn-dock-btn {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 160ms ease;
+}
+
+.pn-dock-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.pn-dock-btn:is([aria-pressed="true"], [role="radio"][aria-checked="true"]) {
+  background: var(--pn-glass-border);
+}
+
+.pn-dock-btn:hover {
+  background: var(--pn-tile);
+}
+
+.pn-dock-btn:is([aria-pressed="true"], [role="radio"][aria-checked="true"]):hover {
+  background: var(--pn-glass-border);
+}
+
+/* Liquid Glass switch: macOS-style 32x18 track, 14px knob */
+.pn-glass-btn {
+  padding: 0 12px;
+  gap: 8px;
+}
+
+.pn-switch {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: rgba(128, 128, 128, 0.4);
+  background: color-mix(in srgb, currentColor 25%, transparent);
+  transition: background-color 160ms ease;
+}
+
+.pn-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: translate 160ms ease;
+}
+
+.pn-glass-btn[aria-checked="true"] .pn-switch {
+  background: #34c759;
+}
+
+.pn-glass-btn[aria-checked="true"] .pn-switch-knob {
+  translate: 14px 0;
+}
+
+/* ---------- Hero ---------- */
+
+.pn-hero {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 100%;
+}
+
+.pn-hero-icon {
+  width: 88px;
+  height: 88px;
+}
+
+.pn-h1 {
+  margin-top: 12px;
+  font-size: 56px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pn-tagline {
+  margin-top: 14px;
+  max-width: 620px;
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--pn-ink-2);
+}
+
+.pn-cta {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pn-btn {
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pn-body .pn-btn-primary {
+  background: var(--pn-btn-bg);
+  color: var(--pn-btn-fg);
+}
+
+.pn-btn-primary:hover {
+  opacity: 0.88;
+}
+
+.pn-btn-ghost {
+  padding: 0 18px;
+  border: 1px solid var(--pn-ink-2);
+}
+
+.pn-btn-ghost:hover {
+  background: var(--pn-tile);
+}
+
+.pn-hero-meta span {
+  white-space: nowrap;
+}
+
+.pn-hero-meta {
+  margin-top: 18px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--pn-ink-2);
+}
+
+/* Command block (hero + install) */
+.pn-cmd {
+  height: 46px;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px 0 16px;
+  border-radius: 12px;
+  background: var(--pn-card-bg);
+  border: 1px solid var(--pn-line);
+}
+
+.pn-cta .pn-cmd-hero {
+  background: var(--pn-glass);
+  border-color: var(--pn-glass-border);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pn-cta .pn-cmd-hero {
+    background: var(--pn-glass-solid);
+  }
+}
+
+.pn-cmd-text {
+  font-family: var(--pn-mono);
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow-x: auto;
+  user-select: all;
+  -webkit-user-select: all;
+  scrollbar-width: none;
+}
+
+.pn-copy {
+  flex: none;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pn-copy:hover {
+  background: var(--pn-tile);
+}
+
+.pn-copy svg {
+  width: 16px;
+  height: 16px;
+}
+
+.pn-copy .pn-i-check,
+.pn-copy.is-copied .pn-i-copy {
+  display: none;
+}
+
+.pn-copy.is-copied .pn-i-check {
+  display: block;
+}
+
+.pn-copy-label:empty {
+  display: none;
+}
+
+/* ---------- Sections below the stage ---------- */
+
+.pn-main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.pn-section {
+  padding-top: 96px;
+  scroll-margin-top: 16px;
+}
+
+.pn-section h2 {
+  font-size: 36px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin-bottom: 28px;
+}
+
+.pn-section > p,
+.pn-req {
+  max-width: 640px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.pn-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#ai-usage > .pn-fig {
+  margin-bottom: 16px;
+}
+
+.pn-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid var(--pn-line);
+}
+
+.pn-fig figcaption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--pn-text-2);
+}
+
+.pn-fig-group .pn-grid-2 {
+  margin: 0;
+}
+
+.pn-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+}
+
+.pn-features h3 {
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.pn-feature-text {
+  margin-top: 6px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--pn-text-2);
+}
+
+.pn-req {
+  color: var(--pn-text-2);
+  margin-bottom: 24px;
+}
+
+.pn-install {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pn-install-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--pn-card-bg);
+  min-width: 0;
+}
+
+.pn-install-card h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.pn-install-card .pn-cmd {
+  background: var(--pn-page);
+}
+
+.pn-install-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+}
+
+.pn-note {
+  padding: 2px 0 2px 14px;
+  border-left: 3px solid var(--pn-note-bar);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.pn-note p + p {
+  margin-top: 8px;
+}
+
+.pn-note code {
+  font-family: var(--pn-mono);
+  font-size: 0.92em;
+}
+
+.pn-footer {
+  margin-top: 96px;
+  padding: 40px 24px;
+  border-top: 1px solid var(--pn-line);
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--pn-text-2);
+}
+
+@media (max-width: 1023.98px) {
+  .pn-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639.98px) {
+  .pn-features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Phones (<768px) ---------- */
+
+@media (max-width: 767.98px) {
+  .pn-stage {
+    min-height: 100svh;
+    justify-content: flex-start;
+    padding: 34px 20px 40px;
+  }
+
+  .pn-mb-back-long,
+  .pn-mb-app,
+  .pn-clock {
+    display: none;
+  }
+
+  .pn-mb-back-short {
+    display: inline;
+  }
+
+  /* Tap target: extend the notch 10px downwards without changing its look. */
+  .pn-notch::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 10px;
+  }
+
+  .pn-cmd-text {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+
+  /* The full-width card would cover the back link and theme toggle: keep the bar's text above it.
+     The bar's tint and blur stay on their own layer below the card: above it, the backdrop blur
+     smears the collapsed Island capsule (which is the card) into a band. */
+  .pn-menubar {
+    z-index: 9;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition: color 200ms ease;
+  }
+
+  .pn-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 5;
+    height: 34px;
+    background: var(--pn-bar);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    pointer-events: none;
+    transition: opacity 200ms linear;
+  }
+
+  .pn-stage.is-open::before {
+    opacity: 0;
+  }
+
+  /* Liquid Glass off: the bar sits on the black card, so its text turns white. */
+  .pn-stage.is-open.is-solid .pn-menubar {
+    color: #fff;
+  }
+
+  .pn-notch-area {
+    display: block;
+    flex: none;
+    width: 100%;
+    height: 328px;
+  }
+
+  .pn-tabs {
+    display: none;
+  }
+
+  .pn-panel {
+    padding: 0 16px 14px;
+  }
+
+  .pn-home {
+    margin-top: 46px;
+    height: auto;
+    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-areas:
+      "cover meta"
+      "player player"
+      "cal cal";
+    grid-template-rows: auto;
+    column-gap: 14px;
+  }
+
+  /* Home and AI Usage are both 306px tall: the cover grows to 88 and the event lines come back. */
+  .pn-cover {
+    width: 88px;
+    height: 88px;
+  }
+
+  .pn-island {
+    --pn-cover: 88px;
+    --pn-cover-n: 88;
+    --pn-cover-r: 12px;
+    --pn-cover-x: 16px;
+    --pn-cover-y: 46px;
+    --pn-lyric-home-x: 118px; /* 16 + cover 88 + gap 14 */
+    --pn-lyric-home-y: 101px; /* measured by JS */
+    --pn-lyric-home-w: calc(var(--pn-card-w) - 134px);
+  }
+
+  /* Phones: only 8px either side of the card, so the ears stay at r = 6. */
+  .pn-island:not([data-view="closed"]) .pn-ear,
+  .pn-island[data-glass="off"]:not([data-view="closed"]) .pn-ear {
+    width: 6px;
+    height: 6px;
+  }
+
+  /* With 6px ears the expanded 6px fade would erase the curve: keep the collapsed 3px. */
+  .pn-island:not([data-view="closed"]) .pn-rimset-out :is(.pn-rim-clip, .pn-rim-white) {
+    --pn-fade-0: 0.8px;
+    --pn-fade: 3px;
+  }
+
+  .pn-island[data-mode="island"]:not([data-view="closed"]) .pn-ear {
+    width: 0;
+    height: 0;
+  }
+
+  /* Narrower ink so it does not swallow the back link (web-only trade-off; desktop unchanged). */
+  .pn-ink::before {
+    width: 224px;
+  }
+
+  .pn-ink::after {
+    width: 212px;
+  }
+
+  .pn-meta,
+  .pn-cal {
+    padding-top: 0;
+  }
+
+  .pn-meta {
+    align-self: center;
+  }
+
+  .pn-player {
+    margin-top: 14px;
+  }
+
+  .pn-controls {
+    margin-top: 2px;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .pn-ctl {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pn-cal {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 12px;
+  }
+
+  .pn-cal-month {
+    white-space: nowrap;
+  }
+
+  .pn-cal-days {
+    margin-top: 0;
+    flex: 1;
+    max-width: 200px;
+  }
+
+  .pn-cal-ev {
+    flex-basis: 100%;
+    margin-top: 8px;
+  }
+
+  .pn-ai-head {
+    margin-top: 46px;
+  }
+
+  .pn-ai-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pn-ai-tile {
+    height: 64px;
+    padding: 8px 10px;
+  }
+
+  /* Two centred glass pills: views, then 8px below the display settings. */
+  .pn-dock {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    flex: none;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 auto 24px;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .pn-dock-row {
+    padding: 6px;
+    border-radius: 18px;
+    max-width: 100%;
+    background: var(--pn-glass);
+    border: 1px solid var(--pn-glass-border);
+    box-shadow: var(--pn-glass-shadow);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
+  }
+
+  .pn-dock-sep {
+    display: none;
+  }
+
+  .pn-dock-btn {
+    height: 44px;
+    padding: 0 12px;
+  }
+
+  .pn-dock-btn svg {
+    display: none;
+  }
+
+  .pn-hero-icon {
+    width: 72px;
+    height: 72px;
+  }
+
+  .pn-h1 {
+    font-size: 40px;
+  }
+
+  .pn-tagline {
+    font-size: 17px;
+  }
+
+  .pn-cta {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .pn-cta .pn-btn {
+    width: 100%;
+  }
+
+  .pn-cmd-hero {
+    display: none;
+  }
+
+  .pn-main {
+    padding: 0 20px;
+  }
+
+  .pn-section {
+    padding-top: 64px;
+  }
+
+  .pn-section h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+  }
+
+  .pn-section > p,
+  .pn-req {
+    font-size: 16px;
+  }
+
+  .pn-grid-2,
+  .pn-install {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pn-fig img {
+    border-radius: 12px;
+  }
+
+  .pn-install-card {
+    padding: 20px;
+  }
+
+  .pn-install-card .pn-cmd {
+    width: 100%;
+  }
+
+  .pn-footer {
+    margin-top: 64px;
+  }
+}
+
+/* Phones under 390px: the 249px Island capsule comes close to the back link; move the link 8px out. */
+@media (max-width: 389.98px) {
+  .pn-mb-back {
+    transition: translate 200ms ease;
+  }
+
+  .pn-stage:not(.is-open):has(.pn-island[data-mode="island"]) .pn-mb-back {
+    translate: -8px;
+  }
+}
+
+/* Under 360px the capsule covers the word, and the notch and its ink touch it: keep only the chevron
+   (aria-label has the full name). */
+@media (max-width: 359.98px) {
+  .pn-mb-word {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 389.98px) and (prefers-reduced-motion: reduce) {
+  .pn-mb-back {
+    transition: none;
+  }
+}
+
+/* Very narrow phones: keep the dock on one line. */
+@media (max-width: 389.98px) {
+  .pn-dock-btn {
+    padding: 0 10px;
+    gap: 5px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+.pn-no-anim,
+.pn-no-anim * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Sizes jump straight to their target; content only fades (<= 150ms); no blur, slide or spring. */
+  .pn-notch,
+  .pn-island:not([data-view="closed"]) .pn-notch {
+    transition: none;
+  }
+
+  /* Size, corners, ears, rim widths and ink are in their end state at once (--pn-t: 0s);
+     black -> glass is a short fade. Mode and Liquid Glass switches are instant. */
+  .pn-island,
+  .pn-island:not([data-view="closed"]) {
+    --pn-t: 0s;
+  }
+
+  .pn-card,
+  .pn-card-frame {
+    transition: visibility 0s 150ms;
+  }
+
+  .pn-island:not([data-view="closed"]) :is(.pn-surface, .pn-card, .pn-card-frame),
+  .pn-island[data-mode="island"][data-view="closed"] .pn-card {
+    transition: visibility 0s;
+  }
+
+  .pn-surface-fill::before {
+    transition: opacity 150ms linear;
+  }
+
+  .pn-island.is-morph .pn-surface-fill::before {
+    transition: none;
+  }
+
+  .pn-ear,
+  .pn-ink,
+  .pn-rimset,
+  .pn-island[data-mode] .pn-rimset,
+  .pn-home,
+  .pn-ai-head,
+  .pn-ai-grid,
+  .pn-switch,
+  .pn-switch-knob,
+  .pn-island.is-morph .pn-notch {
+    transition: none;
+  }
+
+  /* The rim light is static colour (no flow); play/pause still cross-fades. The lyric line
+     disappears at once when paused. */
+  .pn-island.is-paused .pn-lyric {
+    transition: none;
+  }
+
+  .pn-art::after {
+    transition: none;
+  }
+
+  /* Shared art and lyric: no flight; jump to the target and fade where the target hides it. */
+  .pn-art,
+  .pn-island[data-view] .pn-art,
+  .pn-island.is-switching[data-view] .pn-art,
+  .pn-island.is-snap .pn-art {
+    transition: opacity 150ms linear;
+  }
+
+  .pn-lyric,
+  .pn-island:not([data-view="closed"]) .pn-lyric,
+  .pn-island.is-switching .pn-lyric {
+    transition: none;
+  }
+
+  .pn-island[data-view] .pn-panel {
+    filter: none;
+    transition:
+      opacity 120ms linear,
+      visibility 0s 120ms;
+  }
+
+  .pn-island[data-view="home"] .pn-panel-home,
+  .pn-island[data-view="ai"] .pn-panel-ai,
+  .pn-island.is-switching[data-view="home"] .pn-panel-home,
+  .pn-island.is-switching[data-view="ai"] .pn-panel-ai {
+    transition:
+      opacity 150ms linear,
+      visibility 0s;
+  }
+
+  .pn-notch-art,
+  .pn-notch-rings,
+  .pn-hint,
+  .pn-tabs,
+  .pn-island:not([data-view="closed"]) :is(.pn-notch-art, .pn-notch-rings, .pn-hint, .pn-tabs) {
+    transition: opacity 150ms linear;
+  }
+
+  .pn-island .pn-sum,
+  .pn-island:not([data-view="closed"]) .pn-sum,
+  .pn-island.is-summary[data-mode="island"][data-view="closed"] .pn-sum {
+    transition: none;
+  }
+
+  /* Lyric lines switch without a cross-fade. */
+  .pn-lyric-line {
+    transition: none;
+  }
+
+  .pn-tab,
+  .pn-tab-slider,
+  .pn-dock-btn,
+  .pn-mb-app,
+  .pn-mb-anchors,
+  .pn-stage.is-open :is(.pn-mb-app, .pn-mb-anchors) {
+    transition: none;
+  }
+
+  .pn-tab:active {
+    transform: none;
+  }
+}

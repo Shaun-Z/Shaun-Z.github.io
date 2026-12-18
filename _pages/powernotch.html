@@ -1,0 +1,474 @@
+---
+layout: none
+permalink: /powernotch/
+title: powerNotch
+---
+
+{%- comment -%} Standalone showcase page for powerNotch. It intentionally does not use the site layout: no site head, navbar, footer, Tailwind or
+theme.js. Styles and behaviour live in assets/powernotch/ (outside assets/css/, so PurgeCSS never touches them). Copy comes from _data/powernotch.yml
+(owned by the content writer). {%- endcomment -%} {%- assign d = site.data.powernotch -%} {%- assign img = '/assets/img/projects/powernotch/' |
+relative_url -%} {%- assign repo = 'https://github.com/Shaun-Z/power.notch' -%} {%- assign dmg =
+'https://github.com/Shaun-Z/power.notch/releases/latest/download/powerNotch.dmg' -%} {%- assign brew = 'brew install --cask Shaun-Z/tap/power-notch'
+-%} {%- assign og_cover = site.static_files | where: 'path', '/assets/img/projects/powernotch/og-cover.png' | first -%} {%- if og_cover -%} {%- assign
+og_image = '/assets/img/projects/powernotch/og-cover.png' | absolute_url -%} {%- else -%} {%- assign og_image =
+'/assets/img/projects/powernotch/hero-notch.png' | absolute_url -%} {%- endif -%} {%- assign title = d.title | default: page.title -%} {%- assign
+description = d.description | default: 'TODO: description' -%}
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{{ title | escape }}</title>
+    <meta name="description" content="{{ description | strip_html | escape }}" />
+    <link rel="canonical" href="{{ page.url | absolute_url }}" />
+    <link rel="icon" type="image/png" href="{{ img }}powernotch-icon-256.png" />
+    <link rel="apple-touch-icon" href="{{ img }}powernotch-icon-256.png" />
+    <meta name="theme-color" content="#8ea6b8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#243257" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{ title | escape }}" />
+    <meta property="og:description" content="{{ description | strip_html | escape }}" />
+    <meta property="og:url" content="{{ page.url | absolute_url }}" />
+    <meta property="og:image" content="{{ og_image }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ title | escape }}" />
+    <meta name="twitter:description" content="{{ description | strip_html | escape }}" />
+    <meta name="twitter:image" content="{{ og_image }}" />
+    <!-- This page does not inherit the site head. If analytics is enabled in _config.yml later, add it here separately. -->
+    <script>
+      (function () {
+        var t;
+        try {
+          t = localStorage.getItem("theme");
+        } catch (e) {}
+        if (t !== "dark" && t !== "light") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    <link rel="stylesheet" href="{{ '/assets/powernotch/powernotch.css' | relative_url | bust_file_cache }}" />
+    <script defer src="{{ '/assets/powernotch/powernotch.js' | relative_url | bust_file_cache }}"></script>
+  </head>
+  <body class="pn-body">
+    <section class="pn-stage" id="top" aria-label="powerNotch">
+      <header class="pn-menubar">
+        <nav class="pn-mb-left" aria-label="Page">
+          <a class="pn-mb-back pn-hit" href="{{ '/' | relative_url }}" aria-label="Back to Xiangyu (Shaun) Zhou's homepage">
+            <span class="pn-mb-back-long">‹ shaun-z.github.io</span><span class="pn-mb-back-short">‹ <span class="pn-mb-word">Home</span></span>
+          </a>
+          <span class="pn-mb-app">powerNotch</span>
+          <span class="pn-mb-anchors">
+            <a href="#features">Features</a>
+            <a href="#ai-usage">AI Usage</a>
+            <a href="#install">Install</a>
+            <a href="{{ repo }}" rel="noopener">GitHub ↗</a>
+          </span>
+        </nav>
+        <div class="pn-mb-right">
+          <span class="pn-clock pn-needs-js" aria-hidden="true"></span>
+          <button type="button" class="pn-theme pn-hit pn-needs-js" aria-label="Switch to dark theme">
+            <svg class="pn-i-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+            </svg>
+            <svg class="pn-i-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      {%- comment -%} AI usage demo numbers: name|5h %|7d %|outer colour. One source for the AI Usage tab, the collapsed rings and the Island's paused
+      summary (both Claude). Numbers match docs/images/hero-ai-usage.png. {%- endcomment -%} {%- assign providers =
+      'Codex|44|76|#35b38a,Claude|40|55|#e07a4b,Antigravity|97|39|#8cc63f,Copilot|100||#6f9bff' | split: ',' -%} {%- for p in providers -%} {%- assign
+      f = p | split: '|' -%} {%- if f[0] == 'Claude' -%} {%- assign sum = f -%} {%- endif -%} {%- endfor -%}
+      <div class="pn-island" data-view="closed" data-tab="home" data-mode="notch" data-glass="on">
+        <button type="button" class="pn-notch" aria-expanded="false" aria-controls="pn-card" aria-label="Expand the notch demo">
+          <span class="pn-notch-art" aria-hidden="true"></span>
+          <svg class="pn-notch-rings" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" class="pn-nr-track" stroke-width="2.4" />
+            <circle
+              cx="10"
+              cy="10"
+              r="8"
+              class="pn-nr-val"
+              stroke="{{ sum[3] }}"
+              stroke-width="2.4"
+              style="--c: 50.27; --p: {{ sum[1] | divided_by: 100.0 }}"
+            />
+            <circle cx="10" cy="10" r="4.4" class="pn-nr-track" stroke-width="2.2" />
+            <circle
+              cx="10"
+              cy="10"
+              r="4.4"
+              class="pn-nr-val"
+              stroke="#5ab0ff"
+              stroke-width="2.2"
+              style="--c: 27.65; --p: {{ sum[2] | divided_by: 100.0 }}"
+            />
+          </svg>
+        </button>
+
+        {%- comment -%} The card's surface (glass, black, ink), cut to one outline that includes the concave top ears. {%- endcomment -%}
+        <span class="pn-surface" aria-hidden="true"
+          ><span class="pn-surface-fill"><span class="pn-ink"></span></span
+        ></span>
+
+        <div class="pn-card" id="pn-card" role="region" aria-label="powerNotch demo" inert>
+          <div class="pn-tabs" role="tablist" aria-label="Notch views">
+            <span class="pn-tab-slider" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="pn-tab"
+              role="tab"
+              id="pn-tab-home"
+              aria-controls="pn-panel-home"
+              aria-selected="true"
+              aria-label="Home"
+              data-tab="home"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3.5 11 12 4l8.5 7" />
+                <path d="M6 9.5V20h12V9.5" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="pn-tab"
+              role="tab"
+              id="pn-tab-ai"
+              aria-controls="pn-panel-ai"
+              aria-selected="false"
+              aria-label="AI Usage"
+              tabindex="-1"
+              data-tab="ai"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20v-8M12 20V5M18.5 20v-5" /></svg>
+            </button>
+          </div>
+
+          <div class="pn-panel pn-panel-home" id="pn-panel-home" role="tabpanel" aria-labelledby="pn-tab-home" data-panel="home">
+            <div class="pn-home">
+              <div class="pn-cover" aria-hidden="true"></div>
+              <div class="pn-meta">
+                <p class="pn-track">{{ d.demo.track | default: 'TODO: track' }}</p>
+                <p class="pn-artist">{{ d.demo.artist | default: 'TODO: artist' }}</p>
+                <p class="pn-now-lyric" aria-hidden="true">{{ d.demo.lyrics.first | default: 'TODO: lyric line' }}</p>
+              </div>
+              <div class="pn-player">
+                <div class="pn-progress" aria-hidden="true"><span class="pn-progress-fill"></span></div>
+                <div class="pn-controls">
+                  <span class="pn-ctl pn-ctl-deco" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M3 7h3c5 0 7 10 12 10h3" />
+                      <path d="M3 17h3c2 0 3.2-1.6 4.4-3.6M13.6 9.6C14.8 8 16 7 18 7h3" />
+                      <path d="M18 4l3 3-3 3M18 14l3 3-3 3" />
+                    </svg>
+                  </span>
+                  <button type="button" class="pn-ctl pn-prev" aria-label="Previous line">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 5v14" />
+                      <path class="pn-fill" d="M19 5.5 9 12l10 6.5z" />
+                    </svg>
+                  </button>
+                  <button type="button" class="pn-ctl pn-play" aria-label="Pause">
+                    <svg class="pn-i-pause" viewBox="0 0 24 24" aria-hidden="true">
+                      <rect class="pn-fill" x="6" y="4.5" width="4" height="15" rx="1" />
+                      <rect class="pn-fill" x="14" y="4.5" width="4" height="15" rx="1" />
+                    </svg>
+                    <svg class="pn-i-play" viewBox="0 0 24 24" aria-hidden="true"><path class="pn-fill" d="M7 4.5v15l13-7.5z" /></svg>
+                  </button>
+                  <button type="button" class="pn-ctl pn-next" aria-label="Next line">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M18 5v14" />
+                      <path class="pn-fill" d="M5 5.5 15 12 5 18.5z" />
+                    </svg>
+                  </button>
+                  <span class="pn-ctl pn-ctl-deco" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M4 11V9a3 3 0 0 1 3-3h13" />
+                      <path d="M17 3l3 3-3 3" />
+                      <path d="M20 13v2a3 3 0 0 1-3 3H4" />
+                      <path d="M7 21l-3-3 3-3" />
+                    </svg>
+                  </span>
+                </div>
+              </div>
+              <div class="pn-cal">
+                <p class="pn-cal-month"><span class="pn-cal-m">December</span> <span class="pn-cal-y">2026</span></p>
+                <ol class="pn-cal-days">
+                  {%- for i in (1..5) -%}
+                  <li class="{% if i == 3 %}is-today{% endif %}"><span class="pn-cal-wd"></span><span class="pn-cal-d"></span></li>
+                  {%- endfor -%}
+                </ol>
+                <p class="pn-cal-ev">No events today<span>Enjoy your free time!</span></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pn-panel pn-panel-ai" id="pn-panel-ai" role="tabpanel" aria-labelledby="pn-tab-ai" data-panel="ai" inert>
+            <div class="pn-ai-head">
+              <p class="pn-ai-title">AI Usage <span class="pn-badge">Demo data</span></p>
+              <p class="pn-ai-legend">Outer 5h · Inner 7d</p>
+            </div>
+            {%- comment -%} Demo numbers match docs/images/hero-ai-usage.png. Names only, no logos or plan names. {%- endcomment -%}
+            <ul class="pn-ai-grid">
+              {%- for p in providers -%} {%- assign f = p | split: '|' -%} {%- assign o = f[1] | divided_by: 100.0 -%}
+              <li class="pn-ai-tile" style="--i: {{ forloop.index0 }}">
+                <span class="pn-sr"> {{- f[0] }}: session {{ f[1] }}% {%- if f[2] != blank %}, weekly {{ f[2] }}%{% endif %} (demo data)</span>
+                <svg class="pn-ring" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+                  <circle class="pn-ring-track" cx="20" cy="20" r="15" stroke-width="4" />
+                  <circle class="pn-ring-val" cx="20" cy="20" r="15" stroke-width="4" stroke="{{ f[3] }}" style="--c: 94.25; --p: {{ o }}" />
+                  {%- if f[2] != blank -%} {%- assign n = f[2] | divided_by: 100.0 -%}
+                  <circle class="pn-ring-track" cx="20" cy="20" r="10" stroke-width="3" />
+                  <circle class="pn-ring-val" cx="20" cy="20" r="10" stroke-width="3" stroke="#5ab0ff" style="--c: 62.83; --p: {{ n }}" />
+                  {%- endif -%}
+                </svg>
+                <span class="pn-ai-text" aria-hidden="true">
+                  <span class="pn-ai-name">{{ f[0] }}</span>
+                  <span class="pn-ai-val">{{ f[1] }}%{% if f[2] != blank %} / {{ f[2] }}%{% endif %}</span>
+                </span>
+              </li>
+              {%- endfor -%} {%- assign balances = 'MiMo|¥6.23,DeepSeek|¥8.89' | split: ',' -%} {%- for b in balances -%} {%- assign f = b | split:
+              '|' -%}
+              <li class="pn-ai-tile pn-ai-balance">
+                <span class="pn-sr">{{ f[0] }}: balance {{ f[1] }} (demo data)</span>
+                <span class="pn-ai-text" aria-hidden="true">
+                  <span class="pn-ai-name">{{ f[0] }}</span>
+                  <span class="pn-ai-amt">{{ f[1] }}</span>
+                </span>
+              </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        </div>
+
+        {%- comment -%} Same box as the card: flowing rim light (outward set for Notch, inward set for Dynamic Island), white rim while paused. The
+        ear is an invisible ruler: the script reads its animated size. {%- endcomment -%}
+        <span class="pn-card-frame" aria-hidden="true">
+          <span class="pn-ear"></span>
+          {%- capture rim_layers -%}
+          <span class="pn-rim-clip pn-rim-l1"
+            ><span class="pn-rim-blur"><span class="pn-rim-ring pn-caustic"></span></span
+          ></span>
+          <span class="pn-rim-clip pn-rim-l2"
+            ><span class="pn-rim-blur"><span class="pn-rim-ring"></span></span
+          ></span>
+          <span class="pn-rim-clip pn-rim-l3"
+            ><span class="pn-rim-blur"><span class="pn-rim-ring"></span></span
+          ></span>
+          {%- endcapture -%}
+          <span class="pn-rimset pn-rimset-out">
+            <span class="pn-flow">{{ rim_layers }}</span>
+            <span class="pn-rim-white"></span>
+          </span>
+          <span class="pn-rimset pn-rimset-in">
+            <span class="pn-flow">{{ rim_layers }}</span>
+            <span class="pn-rim-white"></span>
+          </span>
+        </span>
+
+        {%- comment -%} One shared album-art element: the notch thumbnail morphs into the Home cover. {%- endcomment -%}
+        <span class="pn-art" aria-hidden="true"></span>
+
+        <p class="pn-lyric" aria-hidden="true">
+          <span class="pn-lyric-line">{{ d.demo.lyrics.first | default: 'TODO: lyric line' }}</span>
+        </p>
+        {%- comment -%} Island, collapsed, paused for 3s: the Claude numbers from the AI Usage tab (same demo data as the rings). {%- endcomment -%}
+        <p class="pn-sum pn-needs-js" aria-hidden="true">
+          <span class="pn-sum-name">{{ sum[0] }}</span><span class="pn-sum-dot">·</span><span class="pn-sum-a">{{ sum[1] }}%</span
+          ><span class="pn-sum-slash">/</span><span class="pn-sum-b">{{ sum[2] }}%</span>
+        </p>
+        <p class="pn-hint pn-needs-js"><span class="pn-hint-fine">Hover or click the notch</span><span class="pn-hint-touch">Tap the notch</span></p>
+      </div>
+
+      <div class="pn-notch-area" aria-hidden="true"></div>
+
+      <div class="pn-dock pn-needs-js">
+        <div class="pn-dock-row pn-dock-views" role="group" aria-label="Notch demo">
+          <button type="button" class="pn-dock-btn" data-target="closed" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13" /></svg>Lyrics
+          </button>
+          <button type="button" class="pn-dock-btn" data-target="home" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 18V5l11-2v13" />
+              <circle cx="6.5" cy="18" r="2.5" />
+              <circle cx="17.5" cy="16" r="2.5" /></svg
+            >Music &amp; Calendar
+          </button>
+          <button type="button" class="pn-dock-btn" data-target="ai" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20v-8M12 20V5M18.5 20v-5" /></svg>AI Usage
+          </button>
+        </div>
+        <span class="pn-dock-sep" aria-hidden="true"></span>
+        <div class="pn-dock-row pn-dock-set">
+          <div class="pn-dock-mode" role="radiogroup" aria-label="Display mode">
+            <button type="button" class="pn-dock-btn pn-mode-btn" role="radio" aria-checked="true" data-mode="notch">Notch</button>
+            <button
+              type="button"
+              class="pn-dock-btn pn-mode-btn"
+              role="radio"
+              aria-checked="false"
+              aria-label="Dynamic Island"
+              tabindex="-1"
+              data-mode="island"
+            >
+              Island
+            </button>
+          </div>
+          <button type="button" class="pn-dock-btn pn-glass-btn" role="switch" aria-checked="true">
+            Liquid Glass<span class="pn-switch" aria-hidden="true"><span class="pn-switch-knob"></span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pn-hero">
+        <img class="pn-hero-icon" src="{{ img }}powernotch-icon-256.png" width="88" height="88" alt="" />
+        <h1 class="pn-h1">powerNotch</h1>
+        <p class="pn-tagline">{{ d.tagline | default: 'TODO: tagline' }}</p>
+        <div class="pn-cta">
+          <a class="pn-btn pn-btn-primary" href="{{ dmg }}">Download for macOS</a>
+          <div class="pn-cmd pn-cmd-hero">
+            <code class="pn-cmd-text">{{ brew }}</code>
+            <button type="button" class="pn-copy pn-needs-js" data-copy="{{ brew }}" aria-label="Copy Homebrew command">
+              <svg class="pn-i-copy" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15V6a2 2 0 0 1 2-2h8" />
+              </svg>
+              <svg class="pn-i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              <span class="pn-copy-label" aria-live="polite"></span>
+            </button>
+          </div>
+          <a class="pn-btn pn-btn-ghost" href="{{ repo }}" rel="noopener">GitHub ↗</a>
+        </div>
+        <p class="pn-hero-meta">
+          {%- assign meta_parts = d.meta_line | default: 'TODO: requirements · license' | split: ' · ' -%} {%- for part in meta_parts -%}<span
+            >{{ part }}</span
+          >
+          · {% endfor -%} <span>Built on <a href="https://github.com/TheBoredTeam/boring.notch" rel="noopener">boringNotch</a></span> ·
+          <span><a href="#install">Install notes</a></span>
+        </p>
+      </div>
+    </section>
+
+    <main class="pn-main">
+      {%- assign ev = d.sections.everything -%}
+      <section class="pn-section" id="everything">
+        <h2>{{ ev.title | default: 'TODO: Everything in one notch' }}</h2>
+        <div class="pn-grid-2">
+          {%- for i in (1..4) -%} {%- assign ci = i | minus: 1 -%}
+          <figure class="pn-fig">
+            <picture
+              ><source type="image/webp" srcset="{{ img }}notch-{{ i }}.webp" />
+              <img src="{{ img }}notch-{{ i }}.png" width="640" height="213" loading="lazy" alt="{{ ev.alt | default: 'TODO: alt' | escape }}"
+            /></picture>
+            <figcaption>{{ ev.captions[ci] | default: 'TODO: caption' }}</figcaption>
+          </figure>
+          {%- endfor -%}
+        </div>
+      </section>
+
+      {%- assign ly = d.sections.lyrics -%}
+      <section class="pn-section" id="lyrics">
+        <h2>{{ ly.title | default: 'TODO: Lyrics, right under the notch' }}</h2>
+        <figure class="pn-fig pn-fig-group">
+          <div class="pn-grid-2">
+            {%- for i in (1..4) -%}
+            <picture
+              ><source type="image/webp" srcset="{{ img }}lyrics-{{ i }}.webp" />
+              <img src="{{ img }}lyrics-{{ i }}.png" width="640" height="130" loading="lazy" alt="{{ ly.alt | default: 'TODO: alt' | escape }}"
+            /></picture>
+            {%- endfor -%}
+          </div>
+          <figcaption>{{ ly.caption | default: 'TODO: caption' | markdownify }}</figcaption>
+        </figure>
+      </section>
+
+      {%- assign ai = d.sections.ai_usage -%}
+      <section class="pn-section" id="ai-usage">
+        <h2>{{ ai.title | default: 'TODO: Your AI quota, one glance away' }}</h2>
+        <figure class="pn-fig">
+          <picture
+            ><source type="image/webp" srcset="{{ img }}hero-ai-usage.webp" />
+            <img src="{{ img }}hero-ai-usage.png" width="1440" height="480" loading="lazy" alt="{{ ai.alt | default: 'TODO: alt' | escape }}"
+          /></picture>
+          <figcaption>{{ ai.caption | default: 'TODO: caption' | markdownify }}</figcaption>
+        </figure>
+        <div class="pn-grid-2">
+          {%- assign shots =
+          'ai-usage-widgets.png|722|718,ai-usage-trend.png|692|692,ai-usage-settings.png|1400|1200,ai-usage-multi-machine.png|1400|1200' | split: ','
+          -%} {%- for s in shots -%} {%- assign f = s | split: '|' -%} {%- assign g = ai.gallery[forloop.index0] -%}
+          <figure class="pn-fig">
+            {%- assign base = f[0] | remove: '.png' -%}
+            <picture
+              ><source type="image/webp" srcset="{{ img }}{{ base }}.webp" />
+              <img src="{{ img }}{{ f[0] }}" width="{{ f[1] }}" height="{{ f[2] }}" loading="lazy" alt="{{ g.alt | default: 'TODO: alt' | escape }}"
+            /></picture>
+            <figcaption>{{ g.caption | default: 'TODO: caption' | markdownify }}</figcaption>
+          </figure>
+          {%- endfor -%}
+        </div>
+      </section>
+
+      <section class="pn-section" id="features">
+        <h2>Features</h2>
+        <ul class="pn-features">
+          {%- for f in d.features -%}
+          <li>
+            <h3>{{ f.title }}</h3>
+            <div class="pn-feature-text">{{ f.text | markdownify }}</div>
+          </li>
+          {%- else -%}
+          <li>
+            <h3>TODO: features</h3>
+            <p>Waiting for _data/powernotch.yml.</p>
+          </li>
+          {%- endfor -%}
+        </ul>
+      </section>
+
+      <section class="pn-section" id="install">
+        <h2>Installation</h2>
+        <p class="pn-req">{%- if d.install.requirements -%}{{ d.install.requirements | join: ' · ' }}{%- else -%}TODO: requirements{%- endif -%}</p>
+        <div class="pn-install">
+          <div class="pn-install-card">
+            <h3>Homebrew (recommended)</h3>
+            <div class="pn-cmd">
+              <code class="pn-cmd-text">{{ brew }}</code>
+              <button type="button" class="pn-copy pn-needs-js" data-copy="{{ brew }}" aria-label="Copy Homebrew command">
+                <svg class="pn-i-copy" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2" />
+                  <path d="M5 15V6a2 2 0 0 1 2-2h8" />
+                </svg>
+                <svg class="pn-i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <span class="pn-copy-label" aria-live="polite"></span>
+              </button>
+            </div>
+            <div class="pn-note">{{ d.install.homebrew_note | default: 'TODO: Homebrew note' | markdownify }}</div>
+          </div>
+          <div class="pn-install-card">
+            <h3>Download from Releases</h3>
+            <p class="pn-install-actions">
+              <a class="pn-btn pn-btn-primary" href="{{ dmg }}">Download .dmg</a>
+              <a href="{{ repo }}/releases" rel="noopener">All releases ↗</a>
+            </p>
+            <div class="pn-note">{{ d.install.dmg_note | default: 'TODO: DMG note' | markdownify }}</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pn-footer">
+      <p>
+        Built on <a href="https://github.com/TheBoredTeam/boring.notch" rel="noopener">boringNotch</a> by TheBoredTeam ·
+        <a href="{{ repo }}/blob/main/LICENSE" rel="noopener">GPL-3.0</a> · <a href="{{ repo }}" rel="noopener">GitHub</a> ·
+        <a href="{{ '/' | relative_url }}">Xiangyu (Shaun) Zhou</a>
+      </p>
+    </footer>
+
+    <script type="application/json" id="pn-data">
+      {{ d.demo.lyrics | default: '' | jsonify }}
+    </script>
+  </body>
+</html>

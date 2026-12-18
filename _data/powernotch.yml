@@ -1,0 +1,82 @@
+title: "powerNotch — Your Mac's notch, upgraded"
+description: "Your Mac's notch, upgraded: synced lyrics, your AI quotas at a glance, and a Liquid Glass home for music, calendar and files."
+tagline: "Your Mac's notch, upgraded: synced lyrics, your AI quotas at a glance, and a Liquid Glass home for music, calendar and files."
+meta_line: "macOS 15 Sequoia or later · Apple Silicon or Intel · GPL-3.0"
+
+demo:
+  track: Sample Track
+  artist: Demo Artist
+  lyrics:
+    - "Your Mac's notch, upgraded"
+    - Everything in one notch
+    - Lyrics, right under the notch
+    - Your AI quota, one glance away
+    - Liquid Glass & Dynamic Island
+    - A file shelf with AirDrop
+
+sections:
+  everything:
+    title: Everything in one notch
+    captions:
+      - Real-time lyrics
+      - Playback and calendar
+      - The volume HUD
+      - A file shelf with AirDrop
+    alt: "powerNotch: the closed notch with a lyric line, the expanded card with playback and calendar, the volume HUD, and the file shelf with AirDrop"
+  lyrics:
+    title: Lyrics, right under the notch
+    caption: Synced lyrics under a physical notch, or inside the Dynamic Island on external displays
+    alt: Synchronised lyrics under a physical notch on the left, and inside a collapsed Dynamic Island in light and dark glass on the right
+  ai_usage:
+    title: Your AI quota, one glance away
+    caption: Codex, Claude, Antigravity, Copilot, DeepSeek and more — limits as rings, balances as amounts
+    alt: "The AI Usage tab in the expanded notch: session and weekly rings for Codex, Claude, Antigravity and Copilot, and balances for MiMo and DeepSeek"
+    gallery:
+      - file: ai-usage-widgets.png
+        alt: Small desktop widgets for Antigravity and Codex above a medium DeepSeek widget with a one-day balance chart
+        caption: "**Desktop widgets**, one provider per page"
+      - file: ai-usage-trend.png
+        alt: Large Claude widget with limit rings and a 30-day token trend
+        caption: "**30-day trends** for tokens, spend and requests"
+      - file: ai-usage-settings.png
+        alt: Settings → AI Usage with live usage cards for Codex, Claude, Antigravity, Copilot, MiMo and DeepSeek
+        caption: "**Every provider** in one settings page"
+      - file: ai-usage-multi-machine.png
+        alt: Settings → AI Usage → Multi-Machine Trends with two remote machines and detected peers
+        caption: "**Multi-machine trends**, pulled over SSH"
+
+features:
+  - title: Music Live Activity & Visualizer
+    text: Dynamic playback controls and audio visualizer right in the notch (Apple Music, Spotify, YouTube Music, and system Now Playing).
+  - title: NetEase Cloud Music
+    text: Playback controls, track information, artwork, and synchronized lyrics for the native macOS client (experimental).
+  - title: Closed-Notch Real-Time Lyrics
+    text: Synced lyrics below the closed notch or inside the Dynamic Island, with multi-source fallback; adapted from [lycrics_notch](https://github.com/Dreammmmix/lycrics_notch).
+  - title: Calendar & Reminders Integration
+    text: Quick overview of upcoming events and reminders.
+  - title: File Shelf with AirDrop Support
+    text: Drag and drop files into the notch for temporary holding and quick sharing.
+  - title: System HUD Replacements
+    text: Sleek inline notch HUDs for volume, display brightness, and keyboard backlight.
+  - title: Battery & Charging Indicator
+    text: Live charging status and percentage indicator.
+  - title: Mirror (Webcam)
+    text: Quick camera preview directly from the notch.
+  - title: Gestures
+    text: With hover-to-open off, swipe down/up on the notch with two fingers to open or close at adjustable sensitivity (beta).
+  - title: Liquid Glass & Dynamic Island
+    text: Per-display Notch/Dynamic Island, glass colors, and opacity. Native Liquid Glass requires macOS 26 or later; earlier versions use blur.
+  - title: Physical Notch Blending
+    text: A black collapsed surface and soft shading blend the expanded glass card into your Mac's physical notch.
+  - title: AI Usage & Desktop Widgets
+    text: Quotas, balances, and SSH multi-machine trends across AI coding providers in widgets and the notch (off in the notch by default).
+  - title: Developer Options
+    text: Unlock animation speed and per-display Dynamic Island position/height controls by clicking the version five times in About.
+
+install:
+  requirements:
+    - macOS 15 Sequoia or later
+    - Apple Silicon or Intel Mac
+    - macOS 26 or later for native Liquid Glass
+  homebrew_note: "Installs `powerNotch.app` into `/Applications` and removes `com.apple.quarantine`, so macOS skips its normal first-launch check. This is a convenience, not a security guarantee: the app is ad-hoc signed and has not been notarized or vetted by Apple. To keep the standard first-launch check, install from [Releases](https://github.com/Shaun-Z/power.notch/releases) instead."
+  dmg_note: "The DMG keeps `com.apple.quarantine` and has not been notarized by Apple. First launch requires **System Settings → Privacy & Security → Open Anyway** (or `xattr -dr com.apple.quarantine /Applications/powerNotch.app`)."
