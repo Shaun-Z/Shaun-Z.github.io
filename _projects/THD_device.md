@@ -1,21 +1,21 @@
 ---
 layout: page
 title: Signal Distortion Measuring Device
-description: Undergraduate Graduation Design
+description: Undergraduate Thesis Project
 img: assets/img/projects/THD_device/thd_device.jpeg
 importance: 1
 category: work
 related_publications: true
 ---
 
-## System performance requirements
+## System Requirements
 
-- $30mV$~$600mV$
-- $1kHz$~$100kHz$
-- The total harmonic distortion measurement error $\Delta=\|THD_x-THD_o\| \leq 3\%$
-- Display one cycle waveform
-- Displays normalized amplitude of fundamental and harmonics to **5**th harmonic
-- The phone displays $THD x$, one cycle waveform, normalized amplitude of fundamental and harmonics.
+- Input amplitude: $30mV$~$600mV$
+- Input frequency: $1kHz$~$100kHz$
+- THD measurement error: $\Delta=\|THD_x-THD_o\| \leq 3\%$
+- Display one period of the waveform
+- Display the normalized amplitudes of the fundamental and harmonics up to the **5**th
+- Display $THD_x$, one period of the waveform, and the normalized harmonic amplitudes on a smartphone
 
 ## Automatic Gain Control (AGC) Circuit
 
@@ -23,23 +23,23 @@ Automatic gain control (**AGC**) is a closed-loop [feedback](https://en.wikipedi
 
 --- From [Wikipedia](https://en.wikipedia.org/wiki/Automatic_gain_control)
 
-### AGC Indicators
+### AGC Specifications
 
-According to the requirement, the operating frequency range of AGC should include $1kHz$~$100kHz$ and the amplitude range should include $30mV$~$600mV$. Therefore, the test specifications of the design module are as follows:
+Per the requirements, the AGC must operate over $1kHz$~$100kHz$ and $30mV$~$600mV$. The module was therefore tested against the following specifications:
 
-- Input: Single frequency sine wave.
+- Input: single-frequency sine wave.
 - Frequency: $1kHz$~$100kHz$ in $1kHz$ steps.
-- Amplitude: $30mV$~$600mV$ per frequency point in $5mV$ steps.
-- Output requirements: $Vpp = 3.3V$, $Vmin \gt 0V$, error $\lt 15\%$.
-- Total 11500 points.
+- Amplitude: $30mV$~$600mV$ in $5mV$ steps at each frequency.
+- Output: $Vpp = 3.3V$, $Vmin \gt 0V$, error $\lt 15\%$.
+- 11,500 test points in total.
 
 ### AD603
 
-[AD603](https://www.analog.com/cn/products/ad603.html#product-overview) is a low-noise, voltage-controlled amplifier for radio frequency (RF) and intermediate frequency (IF) automatic gain control (AGC) systems. It offers precise pin-selectable gain ranging from $-11 dB$ to $+31 dB$ at $90 MHz$ bandwidth and $+9 dB$ to $+51 dB$ at $9 MHz$ bandwidth, and any intermediate gain range can be obtained with a single external resistor. The noise spectral density converted to input is only $1.3nV/\sqrt{Hz}$, and power consumption is $125 mW$ with the recommended $\pm 5V$ supply.
+[AD603](https://www.analog.com/cn/products/ad603.html#product-overview) is a low-noise, voltage-controlled amplifier for RF and IF automatic gain control (AGC) systems. It provides accurate, pin-selectable gain ranges of $-11 dB$ to $+31 dB$ with a $90 MHz$ bandwidth, or $+9 dB$ to $+51 dB$ with a $9 MHz$ bandwidth; any intermediate range can be set with a single external resistor. Its input-referred noise spectral density is only $1.3nV/\sqrt{Hz}$, and it consumes $125 mW$ from the recommended $\pm 5V$ supplies.
 
-Gain is linear in $dB$, precision calibrated, and does not vary with temperature or supply voltage. Gain is controlled by a high-impedance ($50 M\Omega$), low-bias ($200 nA$) differential input; the scaling factor is $25 mV/dB$, so a gain control voltage of only $1 V$ is required to cover the middle $40 dB$ of the gain range. $1 dB$ over- and under-range is provided regardless of the range selected. The gain control response time is less than $1 \mu s$ for a $40 dB$ change.
+The gain is linear in $dB$, precisely calibrated, and stable over temperature and supply voltage. It is controlled through a high-impedance ($50 M\Omega$), low-bias-current ($200 nA$) differential input with a scaling factor of $25 mV/dB$, so only $1 V$ of control voltage is needed to span the central $40 dB$ of the gain range. A $1 dB$ over- and under-range is provided regardless of the selected range, and the gain responds in under $1 \mu s$ to a $40 dB$ step.
 
-The differential gain control interface allows the use of differential or single-ended positive or single-ended negative control voltages. Several of these amplifiers can be cascaded and the gain bias controlled by their gain to optimize the system signal-to-noise ratio (SNR).
+The differential control interface accepts differential, single-ended positive, or single-ended negative control voltages. Multiple AD603s can be cascaded, with their gain-control voltages offset, to optimize the overall system signal-to-noise ratio (SNR).
 
 <div class="row">
     <div class="row justify-content-center">
@@ -49,12 +49,12 @@ The differential gain control interface allows the use of differential or single
     </div>
 </div>
 <div class="caption">
-    $Vg$ is the voltage signal fed back from the rear stage to control the gain.
+    $Vg$ is the gain-control voltage fed back from the downstream stage.
 </div>
 
-### Envelope detection
+### Envelope Detection
 
-For the AGC output signal $Vo$, envelope detection is required to obtain the amplitude information.
+To extract the amplitude of the AGC output $Vo$, we apply envelope detection.
 
 <div class="row">
     <div class="row justify-content-center">
@@ -64,7 +64,7 @@ For the AGC output signal $Vo$, envelope detection is required to obtain the amp
     </div>
 </div>
 <div class="caption">
-    In the circuit above, the first stage op-amp is able to acquire information about the amplitude of the input signal and apply a voltage to the capacitor $C2$, while $R3$ and $C2$ form an RC loop that is able to discharge through $R3$ when the signal amplitude drops. The rate of discharge depends on the time constant $\tau=R3\cdot C2$.
+    In the circuit above, the first op-amp stage tracks the amplitude of the input signal and charges capacitor $C2$. $R3$ and $C2$ form an RC network, so when the signal amplitude drops, $C2$ discharges through $R3$ at a rate set by the time constant $\tau=R3\cdot C2$.
 </div>
 
 <div class="row">
@@ -76,14 +76,14 @@ For the AGC output signal $Vo$, envelope detection is required to obtain the amp
     </div>
 </div>
 <div class="caption">
-    A larget constant $\tau$ will lead to a very slow discharge. We need to set a suitable time constant $\tau$. As shown above, the green color is the AGC output signal and the blue line is the result of envelope detection.
+    An overly large time constant $\tau$ makes the discharge too slow, so $\tau$ must be chosen carefully. In the plots above, the green trace is the AGC output and the blue trace is the detected envelope.
 </div>
 
-It is clear that the circuit accurately detects the envelope signal from the AGC output and, with the back stage feedback, oscillates for a period of time to control the output signal within a reasonable amplitude range.
+It is clear that the circuit accurately tracks the envelope of the AGC output. With feedback from the downstream stage, the loop settles after a brief oscillation and keeps the output amplitude within the target range.
 
-### Operate to get the feedback signal
+### Deriving the Feedback Signal
 
-After obtaining the amplitude of the AGC output signal, we can have a reasonable AGC control terminal signal $Vg$ by linear operation of the operational amplifier.
+Once the amplitude of the AGC output is known, a linear op-amp stage produces an appropriate control voltage $Vg$ for the AGC.
 
 <div class="row">
     <div class="col-sm mt-3 mt-md-0">
@@ -91,12 +91,12 @@ After obtaining the amplitude of the AGC output signal, we can have a reasonable
     </div>
 </div>
 <div class="caption">
-    We high-pass filter the result of the envelope detection, divide the voltage, and then seek the difference with the standard voltage reference, and feed the result back to the control pin of AD603.
+    The detected envelope is high-pass filtered and scaled by a voltage divider, then subtracted from a reference voltage; the result is fed back to the gain-control pin of the AD603.
 </div>
 
-### Add DC bias
+### Adding a DC Bias
 
-Since the analog input pins of the microcontroller have a certain input voltage range limitation, we need to add a DC bias to the AC signal output from the AGC, and a rail-to-rail op-amp OPA340 is used here.
+Because the microcontroller's analog inputs accept only a limited voltage range, a DC bias is added to the AC output of the AGC using a rail-to-rail op-amp, the OPA340.
 
 <div class="row">
     <div class="row justify-content-center">
@@ -106,10 +106,10 @@ Since the analog input pins of the microcontroller have a certain input voltage 
     </div>
 </div>
 <div class="caption">
-    We high-pass filter the result of the envelope detection, divide the voltage, and then seek the difference with the standard voltage reference, and feed the result back to the control pin of AD603.
+    DC bias circuit built around the rail-to-rail op-amp OPA340.
 </div>
 
-The waveforms before and after adding DC bias are shown below:
+The waveforms before and after adding the DC bias are shown below:
 
 <div class="row">
     <div class="col-sm mt-3 mt-md-0">
@@ -117,9 +117,9 @@ The waveforms before and after adding DC bias are shown below:
     </div>
 </div>
 
-### System Diagram
+### System Simulation
 
-We used LTspice, a free simulation tool provided by ADI, to build the simulation circuit:
+The complete circuit was simulated in LTspice, ADI's free SPICE simulator:
 
 <div class="row">
     <div class="col-sm mt-3 mt-md-0">
@@ -127,14 +127,14 @@ We used LTspice, a free simulation tool provided by ADI, to build the simulation
     </div>
 </div>
 
-Set the simulation type to transient response simulation with a total duration of 150ms in 1ms steps.
+We ran a transient simulation lasting 150ms with a 1ms time step.
 
 <div class="column">
     <div class="col-sm mt-3 mt-md-0">
         {% include figure.liquid loading="eager" path="assets/img/projects/THD_device/system_wave.png" title="system_wave" class="img-fluid rounded z-depth-1" %}
     </div>
     <div class="caption">
-        The waveforms for each node.
+        Waveforms at each node.
     </div>
 </div>
 <div class="column">
@@ -142,6 +142,6 @@ Set the simulation type to transient response simulation with a total duration o
         {% include figure.liquid loading="eager" path="assets/img/projects/THD_device/system_wave_detail.png" title="system_wave_detail" class="img-fluid rounded z-depth-1" %}
     </div>
     <div class="caption">
-        Details after stabilization. The white line is the final output.
+        Zoomed-in view after the loop settles; the white trace is the final output.
     </div>
 </div>
